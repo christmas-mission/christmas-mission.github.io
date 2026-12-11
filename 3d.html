@@ -792,7 +792,8 @@ const TOPIC = {u5book: 'Oliver Twist (book)', u5verbs: 'Irregular verbs', u5ps: 
   u6mix: 'First or second?', u6cond12: 'Conditionals 1 + 2 mixed', u6third: 'Third conditional (bonus)', u6cond: 'Conditionals 1, 2, 3 mixed', u6fix: 'Find the mistake (U6)', u6voc: 'Vocabulary Unit 6'};
 Object.entries(POOLS).forEach(([p, items]) => items.forEach((it, i) => { it.pool = p; it.qid = p + ':' + (it.id || i); }));
 const ALL_ITEMS = {}; Object.values(POOLS).forEach(a => a.forEach(it => ALL_ITEMS[it.qid] = it));
-const draw = pools => pick(POOLS[pick(pools)]);
+const DECKQ = {};
+const draw = pools => { const p = pick(pools); if (!DECKQ[p] || !DECKQ[p].length) DECKQ[p] = shuffle(POOLS[p]); return DECKQ[p].pop(); };
 
 function norm(s) {
   s = String(s || '').toLowerCase().replace(/[’‘`´]/g, "'").replace(/[“”"]/g, '');
@@ -1063,7 +1064,7 @@ function wdMachine() {
 }
 function arcade() {
   const l = LV(S.level);
-  say('Gaming Zone', ['TANK BATTLE! 🎮 Shoot the tank with the RIGHT answer.', `Arrow keys = drive · SPACE = shoot. You need ${PASS.tank}/8 for the boss. Every right answer: CHF 2.`],
+  say('Gaming Zone', ['TANK BATTLE! 🎮 Shoot the tank with the RIGHT answer. Careful: if an enemy tank touches you, you lose a life ♥ and everything starts again.', `Arrow keys = drive · SPACE = shoot. You need ${PASS.tank}/8 for the boss. Every right answer: CHF 2.`],
     () => tankBattle({pools: l.arcadePools || ['u6mix'], onEnd: right => { S.passed[S.level] = S.passed[S.level] || {}; S.passed[S.level].tank = Math.max(passed(S.level, 'tank'), right); scheduleSave(true); }}));
 }
 function shop() {
@@ -1360,7 +1361,9 @@ function wordDefense(opts) {
   info();
   const spawn = () => {
     const it = items[qi++ % items.length], ang = Math.random() * Math.PI * 2, r = 380;
-    active.push({it, x: cxm + Math.cos(ang) * r, y: cym + Math.sin(ang) * r * .7, sp: 22 + spawned * 2.5}); spawned++;   // pixels per second: slow start, faster with every word
+    const x = cxm + Math.cos(ang) * r, y = cym + Math.sin(ang) * r * .7, dist = Math.hypot(x - cxm, y - cym) - 40;
+    const len = Math.max(String(it.a[0] || '').length, 4), secs = (11 + len * 1.1) * (1 - spawned * .035);   // long words come slower; everything gets faster with every word
+    active.push({it, x, y, sp: dist / secs}); spawned++;
   };
   inp.addEventListener('keydown', e => {
     e.stopPropagation();
@@ -1374,7 +1377,7 @@ function wordDefense(opts) {
   const loop = now => {
     if (over) return;
     const el = now - t0, dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
-    if (spawned < total && (now - lastSpawn > Math.max(2600, 6500 - spawned * 300) || !active.length && now - lastSpawn > 900)) { spawn(); lastSpawn = now; }
+    if (spawned < total && (now - lastSpawn > Math.max(3200, 7500 - spawned * 300) || !active.length && now - lastSpawn > 900)) { spawn(); lastSpawn = now; }
     g.fillStyle = THEME.bg; g.fillRect(0, 0, W, H);
     for (let r = 40; r < 400; r += 40) { g.strokeStyle = THEME.wall; g.beginPath(); g.ellipse(cxm, cym, r, r * .7, 0, 0, Math.PI * 2); g.stroke(); }
     const pulse = 1 + Math.sin(el / 300) * .05;
@@ -1416,10 +1419,10 @@ function tankBattle(opts) {
   busy = true;
   const M = $('#mg'); M.classList.remove('hidden');
   M.innerHTML = `<div class="mgtop"><span>🎮 TANK BATTLE</span><span id="tbInfo"></span><span id="tbLives"></span></div><div class="tq" id="tbQ"></div>
-    <canvas id="tbc" width="416" height="320"></canvas><div class="mgbot"><span>Arrow keys / WASD = drive · SPACE = shoot</span><button class="btn alt" id="tbx">Quit</button></div>`;
+    <canvas id="tbc" width="416" height="320"></canvas><div class="mgbot"><span>Arrow keys = drive · SPACE = shoot · Don’t touch the tanks – you lose a life!</span><button class="btn alt" id="tbx">Quit</button></div>`;
   const cv = $('#tbc'), g = cv.getContext('2d'), TS = 32, CW = 13, CH = 10;
   const qs = shuffle(mcItems(opts.pools)).slice(0, 8); let qn = 0, right = 0, lives = 3, over = false;
-  let grid, player, enemies, bullets, fx, cur;
+  let grid, player, enemies, bullets, fx, cur, lastT = 0, safe = 0, spawnSpots = [];
   const keys = {};
   const kd = e => { const k = e.key; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(k)) { e.preventDefault(); e.stopPropagation(); } keys[k.toLowerCase()] = true; if (k === ' ') shoot(); };
   const ku = e => { keys[e.key.toLowerCase()] = false; };
@@ -1433,7 +1436,7 @@ function tankBattle(opts) {
     grid = Array.from({length: CH}, (_, y) => Array.from({length: CW}, (_, x) => (y >= 2 && y <= 7 && x % 2 === 1 && Math.random() < .55) ? 1 : 0));
     player = {x: 6.5 * TS, y: 9.5 * TS, dir: 'up'};
     const spots = shuffle([0.5, 3.5, 6.5, 9.5, 12.5]);
-    enemies = shuffle(cur.o).slice(0, 4).map((o, i) => ({x: spots[i] * TS, y: 1.5 * TS, dir: 'down', label: o, t: 0}));
+    spawnSpots = spots; enemies = shuffle(cur.o).slice(0, 4).map((o, i) => ({x: spots[i] * TS, y: 1.5 * TS, dir: 'down', label: o, t: 0})); safe = 60;
     bullets = []; fx = fx || [];
     $('#tbQ').textContent = cur.q; info();
   }
@@ -1446,17 +1449,28 @@ function tankBattle(opts) {
     if (label) { g.font = `bold 12px ${THEME.font}`; const tw = g.measureText(label).width + 8; g.fillStyle = THEME.bg; g.globalAlpha = .85; g.fillRect(x - tw / 2, y - 30, tw, 15); g.globalAlpha = 1;
       g.fillStyle = THEME.fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x, y - 22); }
   }
-  function loop() {
+  function crash() {   // an enemy tank touched you: lose a life, everything back to the start
+    lives--; info(); fx.push({x: player.x, y: player.y, t: 0, c: THEME.no}); fx.push({x: player.x, y: player.y, t: -.3, c: '#ffd54f'});
+    $('#tbQ').classList.add('shake'); setTimeout(() => $('#tbQ').classList.remove('shake'), 400);
+    if (lives <= 0) return finish();
+    player.x = 6.5 * TS; player.y = 9.5 * TS; player.dir = 'up'; bullets = [];
+    enemies.forEach((e, i) => { e.x = spawnSpots[i] * TS; e.y = 1.5 * TS; e.dir = 'down'; e.t = 30; });
+    safe = 90;
+  }
+  function loop(now) {
     if (over) return;
+    const f = Math.min(3, ((now - (lastT || now)) / 16.67) || 1); lastT = now;   // same speed on every screen
+    if (safe > 0) safe -= f;
     const [mx, my] = keys.arrowup || keys.w ? [0, -1] : keys.arrowdown || keys.s ? [0, 1] : keys.arrowleft || keys.a ? [-1, 0] : keys.arrowright || keys.d ? [1, 0] : [0, 0];
-    if (mx || my) { player.dir = mx ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up'); const nx = player.x + mx * 2.2, ny = player.y + my * 2.2; if (free(nx, ny, 12)) { player.x = nx; player.y = ny; } }
+    if (mx || my) { player.dir = mx ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up'); const nx = player.x + mx * 2.2 * f, ny = player.y + my * 2.2 * f; if (free(nx, ny, 12)) { player.x = nx; player.y = ny; } }
     enemies.forEach(e => {
-      e.t--; if (e.t <= 0) { e.dir = pick(['down', 'down', 'left', 'right', 'up']); e.t = 40 + Math.random() * 60; }
-      const [dx, dy] = DV[e.dir], nx = e.x + dx * 1.1, ny = e.y + dy * 1.1;
-      if (free(nx, ny, 12) && Math.hypot(nx - player.x, ny - player.y) > 28) { e.x = nx; e.y = ny; } else e.t = 0;
+      e.t -= f; if (e.t <= 0) { e.dir = pick(['down', 'down', 'left', 'right', 'up']); e.t = 40 + Math.random() * 60; }
+      const [dx, dy] = DV[e.dir], nx = e.x + dx * 1.1 * f, ny = e.y + dy * 1.1 * f;
+      if (free(nx, ny, 12)) { e.x = nx; e.y = ny; } else e.t = 0;
     });
+    if (safe <= 0 && enemies.some(e => Math.abs(e.x - player.x) < 24 && Math.abs(e.y - player.y) < 24)) { crash(); if (over) return; }
     bullets.forEach(b => {
-      b.x += b.dx; b.y += b.dy;
+      b.x += b.dx * f; b.y += b.dy * f;
       if (b.x < 0 || b.y < 0 || b.x > CW * TS || b.y > CH * TS) { b.dead = true; return; }
       const gy = Math.floor(b.y / TS), gx = Math.floor(b.x / TS);
       if (grid[gy] && grid[gy][gx] === 1) { grid[gy][gx] = 0; b.dead = true; fx.push({x: b.x, y: b.y, t: 0, c: THEME.acc}); return; }
@@ -1473,9 +1487,9 @@ function tankBattle(opts) {
       g.fillStyle = '#a0522d'; g.fillRect(x * TS + 1, y * TS + 1, TS - 2, TS - 2); g.fillStyle = '#7a3e1f';
       g.fillRect(x * TS + 1, y * TS + 10, TS - 2, 2); g.fillRect(x * TS + 1, y * TS + 21, TS - 2, 2); g.fillRect(x * TS + 15, y * TS + 1, 2, 9); g.fillRect(x * TS + 8, y * TS + 12, 2, 9); g.fillRect(x * TS + 22, y * TS + 23, 2, 8); }
     enemies.forEach(e => drawTank(e.x, e.y, e.dir, '#c0392b', e.label));
-    drawTank(player.x, player.y, player.dir, THEME.ok);
+    if (!(safe > 0 && Math.floor(safe / 6) % 2)) drawTank(player.x, player.y, player.dir, THEME.ok);
     g.fillStyle = THEME.fg; bullets.forEach(b => g.fillRect(b.x - 2, b.y - 2, 4, 4));
-    fx.forEach(f => { f.t += .06; g.strokeStyle = f.c; g.globalAlpha = Math.max(0, 1 - f.t); g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, 6 + f.t * 30, 0, 7); g.stroke(); g.globalAlpha = 1; });
+    fx.forEach(f => { f.t += .06; if (f.t < 0) return; g.strokeStyle = f.c; g.globalAlpha = Math.max(0, 1 - f.t); g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, 6 + f.t * 30, 0, 7); g.stroke(); g.globalAlpha = 1; });
     fx = fx.filter(f => f.t < 1);
     requestAnimationFrame(loop);
   }
@@ -1615,7 +1629,15 @@ document.addEventListener('keydown', e => {
   if (dlgQueue && [' ', 'Enter', 'e', 'E'].includes(e.key)) { e.preventDefault(); nextLine(); return; }
   if (!busy && (e.key === 'm' || e.key === 'M')) menu();
 });
+function fit2d() {   // 2D: shrink the handheld so it fits the window without scrolling
+  const g = $('#game'); if (!g || !$('.shell')) return;
+  const desk = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  let w = desk ? innerWidth : Math.min(760, innerWidth - 24); g.style.width = w + 'px';
+  while (document.documentElement.scrollHeight > innerHeight + 1 && w > 300) { w -= 10; g.style.width = w + 'px'; }
+}
+addEventListener('resize', () => { clearTimeout(fit2d.t); fit2d.t = setTimeout(fit2d, 100); });
 function bootUI() {
+  fit2d(); setTimeout(fit2d, 300);
   $('#dlg').onclick = nextLine;
   $('#lgMode').onclick = () => setMode(!TMODE);
   $('#lgForm').onsubmit = submitLogin;
