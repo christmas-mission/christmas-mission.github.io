@@ -6,6 +6,7 @@
 html,body{margin:0;background:#1b2838;color:#eee;font:15px/1.45 "Trebuchet MS",Arial,sans-serif}
 body{display:flex;flex-direction:column;align-items:center;padding:12px}
 #game{width:min(100%,760px)}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
 .shell{background:linear-gradient(180deg,#7e57c2,#5e35b1);border-radius:18px 18px 54px 18px;padding:16px 20px 20px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .brand{display:flex;justify-content:space-between;color:#ede7f6;font-weight:900;font-style:italic;letter-spacing:1px;margin-bottom:8px}
 .brand small{font-style:normal;color:#ffd54f}
@@ -121,7 +122,7 @@ table.st{border-collapse:collapse;font-size:.8rem;margin:6px 0}table.st td{paddi
    <div class="ab"><button data-k="b" title="Menu">B</button><button data-k="a" title="Talk">A</button></div>
   </div>
  </div>
- <div class="meta">Arrow keys / WASD = walk · Space = talk · M = menu<br><button class="linkbtn" id="lgMode">Lehrerbereich</button></div>
+ <div class="meta">Arrow keys = walk · Space/Enter = talk · P = phone · M = menu<br><button class="linkbtn" id="lgMode">Lehrerbereich</button></div>
 </div>
 <div id="teacher" class="hidden"></div>
 <script>window.THEME={bg:'#101826',fg:'#ffffff',acc:'#4dd0e1',ok:'#66bb6a',no:'#ef5350',wall:'#263a5a',font:'Trebuchet MS, Arial'};</script>
@@ -1626,7 +1627,14 @@ document.addEventListener('keydown', e => {
   if (dlgQueue && [' ', 'Enter', 'e', 'E'].includes(e.key)) { e.preventDefault(); nextLine(); return; }
   if (!busy && (e.key === 'm' || e.key === 'M')) menu();
 });
+function fit2d() {   // 2D: shrink the handheld so it fits the window without scrolling
+  const g = $('#game'); if (!g || !$('.shell')) return;
+  let w = Math.min(760, innerWidth - 24); g.style.width = w + 'px';
+  while (document.documentElement.scrollHeight > innerHeight + 1 && w > 300) { w -= 10; g.style.width = w + 'px'; }
+}
+addEventListener('resize', () => { clearTimeout(fit2d.t); fit2d.t = setTimeout(fit2d, 100); });
 function bootUI() {
+  fit2d(); setTimeout(fit2d, 300);
   $('#dlg').onclick = nextLine;
   $('#lgMode').onclick = () => setMode(!TMODE);
   $('#lgForm').onsubmit = submitLogin;
