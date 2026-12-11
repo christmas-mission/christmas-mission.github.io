@@ -90,6 +90,16 @@ table.st{border-collapse:collapse;font-size:.8rem;margin:6px 0}table.st td{paddi
 @keyframes burst{0%{transform:rotate(var(--a)) translateY(0) scale(.4);opacity:1}100%{transform:rotate(var(--a)) translateY(-220px) scale(1.2);opacity:0}}
 @keyframes bump{0%,100%{transform:scale(1)}40%{transform:scale(1.6)}}
 @keyframes fall{from{background-position:0 0,0 0,0 0}to{background-position:0 60px,0 80px,0 70px}}
+.phonebig .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.phonebig .app{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;color:var(--boxfg);border:2px solid transparent;border-radius:14px;padding:6px 2px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.phonebig .app span{font-size:1.9rem;background:var(--inp);border-radius:12px;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+.phonebig .app:focus{outline:none;border-color:var(--acc2)}.phonebig .app:disabled{opacity:.4}
+.phonebig #phq{width:100%;box-sizing:border-box;margin:6px 0}
+.phonebig .errs>div{border-bottom:1px solid #8884;padding:4px 0}.phonebig .no{color:var(--no)}.phonebig .ok{color:var(--ok)}
+.phonebig .theory{max-height:52vh;overflow:auto;padding-right:6px}.phonebig .theory h3{margin:10px 0 2px;font-size:1rem;color:var(--acc2)}.phonebig .theory p{margin:3px 0}
+.fcard{min-height:130px;margin:10px 0;border-radius:16px;border:3px solid var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;animation:pop .3s}
+.fcard.flip{border-color:var(--ok);animation:flipin .35s}.fcard .fw{font-size:1.5rem;font-weight:800}.fcard .fs{font-size:.8rem;opacity:.7}
+@keyframes flipin{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
 </style>
 </head><body>
 <div id="game">
@@ -1166,16 +1176,104 @@ function phoneUI() {
   const unread = (S.msgs || []).filter(m => !m.read).length;
   p.innerHTML = `<span class="ph">📱${unread ? `<i>${unread}</i>` : ''}</span><span class="pt"><b>Next:</b> ${esc(goals()[0])}</span><span class="pk">P</span>`;
 }
-function openPhone() {
-  if (busy || !S) return;
+const VERBS = U5.verbs.map(v => { const m = /<b>(.*?)<\/b>\s*<i>\((.*?)\)<\/i>/.exec(v.q) || []; return {en: m[1] || '', de: m[2] || '', ps: v.a[0].join(' / '), pp: v.a[1].join(' / ')}; });
+const DECKS = {
+  u6: {t: '📗 Unit 6 words', cards: () => VOCAB.map(v => ({f: v[1], b: v[0]}))},
+  u5: {t: '📘 Unit 5 words', cards: () => VOCAB5.map(v => ({f: v[1], b: v[0]}))},
+  verbs: {t: '🔁 Irregular verbs', cards: () => VERBS.map(v => ({f: `${v.de}  (${v.en})`, b: `${v.en} – ${v.ps} – ${v.pp}`}))}
+};
+const LEVEL_DECKS = {home: ['u6'], maxx: ['u6'], emmen: ['u5', 'verbs'], mall: ['u6', 'u5', 'verbs']};
+const THEORY = `
+<h3>1️⃣ First conditional – real / possible</h3>
+<p><b>If + present simple, … will + verb</b></p>
+<p>If it <b>snows</b> tomorrow, we <b>will build</b> a snowman.<br>If you <b>help</b> me, I<b>’ll give</b> you CHF 5.</p>
+<p><small>➜ Something can really happen (heute, morgen, bald). Never <i>will</i> in the if-part!</small></p>
+<h3>2️⃣ Second conditional – a dream / unreal now</h3>
+<p><b>If + past simple, … would + verb</b></p>
+<p>If I <b>had</b> a million francs, I <b>would buy</b> a car.<br>If I <b>were</b> you, I <b>would</b> ask the teacher.</p>
+<p><small>➜ Not real or very unlikely (Traum, Vorstellung). With I/he/she/it you can say <i>were</i>.</small></p>
+<h3>3️⃣ Third conditional – the past, too late</h3>
+<p><b>If + had + past participle, … would have + past participle</b></p>
+<p>If I <b>had known</b> about the sale, I <b>would have bought</b> the sneakers.<br>If we <b>hadn’t missed</b> the bus, we <b>wouldn’t have been</b> late.</p>
+<p><small>➜ Something in the past that did NOT happen – you can’t change it anymore (hätte … wäre …).</small></p>
+<h3>🔀 Comma</h3>
+<p>If-part first ➜ comma: <i>If it rains, we will stay inside.</i><br>If-part second ➜ no comma: <i>We will stay inside if it rains.</i></p>
+<h3>⏪ Unit 5: past simple or past continuous?</h3>
+<p><b>Past simple</b> (finished action): I <b>bought</b> a present yesterday. Did you <b>buy</b>…? I <b>didn’t buy</b>…</p>
+<p><b>Past continuous</b> (was/were + -ing, action in progress): I <b>was walking</b> home …</p>
+<p>Together: I <b>was walking</b> home <b>when</b> it <b>started</b> to snow. <b>While</b> Oliver <b>was sleeping</b>, Fagin <b>looked</b> at his treasure.</p>`;
+function openPhone(app) {
+  if (!S) return;
+  if (busy && !$('#panel').querySelector('.phonebig')) return;
   (S.msgs || []).forEach(m => m.read = 1); phoneUI();
-  const P = panel(`<div class="phonebig"><div class="pbar"><span>📱 My phone</span><span>${new Date().toTimeString().slice(0, 5)}</span></div>
-    <div class="list"><b>✅ To do now</b>${goals().map(g => `<div>➜ ${esc(g)}</div>`).join('')}</div>
-    <div class="list"><b>🎁 Shopping list</b>${Object.keys(GIFTS).map(g => `<div>${S.gifts[g] ? '✅' : '⬜'} ${GIFTS[g].icon} ${esc(GIFTS[g].name)} <small>for ${esc(GIFTS[g].for)} · CHF ${GIFTS[g].price}</small></div>`).join('')}</div>
-    <div class="list"><b>🎒 Backpack</b>${S.bag.filter(x => x !== 'backpack').map(x => `<div>${BAG[x].icon} ${esc(BAG[x].name)}</div>`).join('') || '<div><small>Still empty – beat a boss!</small></div>'}</div>
-    <div class="list"><b>💬 Messages</b>${(S.msgs || []).slice(-5).reverse().map(m => `<div>${m.i} <b>${esc(m.from)}:</b> ${esc(m.text)}</div>`).join('') || '<div><small>No messages yet.</small></div>'}</div>
-    <button class="btn" id="phx">Close ▶</button></div>`);
-  $('#phx').onclick = () => { closePanel(); phoneUI(); };
+  const muteOk = !!S.bosses.maxx || S.level === 'mall';
+  const head = t => `<div class="pbar"><span>${t}</span><span>${S.mute ? '🔕 ' : ''}${new Date().toTimeString().slice(0, 5)}</span></div>`;
+  const back = `<button class="btn alt" id="phb">◀ Home</button>`;
+  const wrong = Object.entries(S.wrong || {}).filter(([id]) => ALL_ITEMS[id]).sort((a, b) => b[1].t - a[1].t);
+  let html = '';
+  if (!app) {
+    const apps = [['todo', '✅', 'To do'], ['cards', '📇', 'Flashcards'], ['dict', '🔎', 'Dictionary'], ['errors', '❌', `Mistakes (${wrong.length})`],
+      ['theory', '📄', 'Theory'], ['msgs', '💬', 'Messages'], ['bag', '🎒', 'Backpack'], ['mute', S.mute ? '🔕' : '🔔', muteOk ? (S.mute ? 'Muted' : 'Sound on') : 'Mute 🔒']];
+    html = head('📱 My phone') + `<div class="apps">${apps.map(([id, i, t]) => `<button class="app" data-app="${id}" ${id === 'mute' && !muteOk ? 'disabled' : ''}><span>${i}</span>${esc(t)}</button>`).join('')}</div>
+      <div class="list"><b>Next:</b> ${esc(goals()[0])}</div><button class="btn" id="phx">Close phone ▶</button>`;
+  } else if (app === 'todo') {
+    html = head('✅ To do') + `<div class="list">${goals().map(g => `<div>➜ ${esc(g)}</div>`).join('')}</div>
+      <div class="list"><b>🎁 Shopping list</b>${Object.keys(GIFTS).map(g => `<div>${S.gifts[g] ? '✅' : '⬜'} ${GIFTS[g].icon} ${esc(GIFTS[g].name)} <small>for ${esc(GIFTS[g].for)} · CHF ${GIFTS[g].price}</small></div>`).join('')}</div>` + back;
+  } else if (app === 'msgs') {
+    html = head('💬 Messages') + `<div class="list">${(S.msgs || []).slice(-8).reverse().map(m => `<div>${m.i} <b>${esc(m.from)}:</b> ${esc(m.text)}</div>`).join('') || '<div><small>No messages yet.</small></div>'}</div>` + back;
+  } else if (app === 'bag') {
+    html = head('🎒 Backpack') + `<div class="list">${S.bag.filter(x => x !== 'backpack').map(x => `<div>${BAG[x].icon} ${esc(BAG[x].name)}</div>`).join('') || '<div><small>Still empty – beat a boss!</small></div>'}
+      <div>🛍️ Shopping bags: ${Object.keys(S.gifts).map(g => GIFTS[g].icon).join(' ') || '–'}</div></div>` + back;
+  } else if (app === 'theory') {
+    html = head('📄 Theory') + `<div class="theory">${THEORY}</div>` + back;
+  } else if (app === 'errors') {
+    html = head(`❌ My mistakes (${wrong.length})`) + (wrong.length ? `<button class="btn" id="phpr">🔁 Practise my mistakes</button>` : '') +
+      `<div class="list errs">${wrong.slice(0, 40).map(([id, x]) => `<div><small>${esc(TOPIC[ALL_ITEMS[id].pool] || '')}</small><br>${esc(plain(ALL_ITEMS[id]))}<br>✘ <span class="no">${esc(x.ans)}</span> ➜ ✔ <b class="ok">${esc(solution(ALL_ITEMS[id]))}</b></div>`).join('') || '<div>No mistakes – great! 🎉</div>'}</div>` + back;
+  } else if (app === 'dict') {
+    html = head('🔎 Dictionary') + `<input id="phq" placeholder="Search English or German …" autocomplete="off" spellcheck="false"><div class="list" id="phres"></div>` + back;
+  } else if (app === 'cards') {
+    const mine = LEVEL_DECKS[S.level] || ['u6'];
+    html = head('📇 Flashcards') + `<div>Which cards?</div><div class="opts col">${Object.keys(DECKS).map(d => `<button class="btn ${mine.includes(d) ? '' : 'alt'}" data-deck="${d}">${DECKS[d].t}${mine.includes(d) ? ' ⭐ this level' : ''}</button>`).join('')}</div>` + back;
+  }
+  const P = panel(`<div class="phonebig">${html}</div>`);
+  P.querySelectorAll('[data-app]').forEach(b => b.onclick = () => {
+    if (b.dataset.app === 'mute') { S.mute = !S.mute; scheduleSave(); return openPhone(); }
+    openPhone(b.dataset.app); });
+  const x = $('#phx'); if (x) x.onclick = () => { closePanel(); phoneUI(); };
+  const bk = $('#phb'); if (bk) bk.onclick = () => openPhone();
+  const pr = $('#phpr'); if (pr) pr.onclick = () => practiseMistakes(wrong.map(w => ALL_ITEMS[w[0]]));
+  P.querySelectorAll('[data-deck]').forEach(b => b.onclick = () => flashcards(b.dataset.deck));
+  const q = $('#phq');
+  if (q) {
+    const all = VOCAB.map(v => ({en: v[0], de: v[1], u: 'U6'})).concat(VOCAB5.map(v => ({en: v[0], de: v[1], u: 'U5'})), VERBS.map(v => ({en: `${v.en} – ${v.ps} – ${v.pp}`, de: v.de, u: 'verb'})));
+    const show = () => { const s = norm(q.value); const hits = s ? all.filter(w => norm(w.en).includes(s) || norm(w.de).includes(s)).slice(0, 30) : [];
+      $('#phres').innerHTML = s ? (hits.map(w => `<div><b>${esc(w.en)}</b> – ${esc(w.de)} <small>${w.u}</small></div>`).join('') || '<div><small>Nothing found.</small></div>') : '<div><small>Type a word, e.g. “Gerät” or “steal”.</small></div>'; };
+    q.oninput = show; show(); setTimeout(() => q.focus(), 60);
+    q.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape' || e.key === 'ArrowDown') { e.preventDefault(); $('#phb').focus(); } };
+  }
+}
+function flashcards(deck) {
+  let cards = shuffle(DECKS[deck].cards()), known = 0, flipped = false;
+  const total = cards.length;
+  const render = () => {
+    if (!cards.length) { const P = panel(`<div class="phonebig"><div class="pbar"><span>${DECKS[deck].t}</span></div><div class="board"><div class="bt">🎉 All ${total} cards done!</div></div><button class="btn" id="fcb">◀ Back to phone</button></div>`); $('#fcb').onclick = () => openPhone('cards'); return; }
+    const c = cards[0];
+    const P = panel(`<div class="phonebig"><div class="pbar"><span>${DECKS[deck].t}</span><span>✔ ${known}/${total}</span></div>
+      <div class="fcard ${flipped ? 'flip' : ''}"><div class="fs">${flipped ? '🇬🇧 English' : '🇩🇪 Deutsch'}</div><div class="fw">${esc(flipped ? c.b : c.f)}</div>${flipped ? `<div class="fs">${esc(c.f)}</div>` : ''}</div>
+      <div class="opts">${flipped ? '<button class="btn" id="fck">✔ I knew it</button><button class="btn alt" id="fca">✘ Again</button>' : '<button class="btn" id="fcf">🔄 Turn over</button>'}<button class="btn alt" id="fcb">◀ Stop</button></div></div>`);
+    const f = $('#fcf'); if (f) f.onclick = () => { flipped = true; render(); };
+    const k = $('#fck'); if (k) k.onclick = () => { cards.shift(); known++; flipped = false; render(); };
+    const a = $('#fca'); if (a) a.onclick = () => { const x = cards.shift(); cards.splice(Math.min(cards.length, 3 + Math.floor(Math.random() * 3)), 0, x); flipped = false; render(); };
+    $('#fcb').onclick = () => openPhone('cards');
+    setTimeout(() => ($('#fcf') || $('#fck')).focus(), 40);
+  };
+  render();
+}
+function practiseMistakes(items) {
+  let i = 0, right = 0; const list = shuffle(items).slice(0, 10);
+  const next = () => { if (i >= list.length) return board('❌ Mistakes', `${right}/${list.length} right now! Mistakes you solved are deleted from your list.`, () => openPhone('errors'));
+    ask(list[i++], {title: `🔁 My mistakes (${i}/${list.length})`, onResult: ok => { if (ok) right++; scheduleSave(); next(); }}); };
+  next();
 }
 const PUSHES = [
   {app: 'Chat', i: '💬', from: 'Lea', text: 'If you answer my question, I’ll send you CHF 2! 🤑', bonus: 2},
@@ -1188,7 +1286,7 @@ const PUSHES = [
 ];
 let pushT = 0, pushIdx = 0, pushOn = false;
 function pushTick() {
-  if (!S || busy || pushOn || USER.role === 'teacher') return;
+  if (!S || busy || pushOn || S.mute || USER.role === 'teacher') return;
   if (!$('#login').classList.contains('hidden')) return;
   pushT += 1;
   if (pushT < (S.pushes ? 75 : 25)) return;   // first one after 25 s, then every 75 s of play
@@ -1507,7 +1605,7 @@ document.addEventListener('keydown', e => {
       else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); ae.click(); }
       return;
     }
-    if (e.key === 'Escape') { const x = box.querySelector('#pAway,#tx,#sx,#mx,#phx,#bok,#fx,#lx'); if (x) { e.preventDefault(); x.click(); } return; }
+    if (e.key === 'Escape') { const x = box.querySelector('#phb,#fcb,#pAway,#tx,#sx,#mx,#phx,#bok,#fx,#lx'); if (x) { e.preventDefault(); x.click(); } return; }
     return;
   }
   if (['INPUT', 'TEXTAREA'].includes(ae.tagName)) return;

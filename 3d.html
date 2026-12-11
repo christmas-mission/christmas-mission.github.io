@@ -61,11 +61,46 @@ table.st{border-collapse:collapse;font-size:.8rem;margin:6px 0}table.st td{paddi
 .linkbtn{background:none;border:0;color:#aaa;text-decoration:underline;font-size:.8rem;cursor:pointer}
 
 .pwrow{display:flex;gap:4px}.pwrow input{flex:1;min-width:0}#lgEye{font:inherit;cursor:pointer;border-radius:4px;border:2px solid var(--acc);background:var(--inp);color:var(--boxfg);padding:0 8px}
+#phone{position:absolute;top:8px;right:8px;z-index:4;display:flex;align-items:center;gap:6px;max-width:46%;background:rgba(10,18,32,.88);color:#fff;border:1px solid var(--acc);border-radius:14px;padding:4px 8px;font-size:.78rem;line-height:1.25;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#phone .ph{position:relative;font-size:1.25rem}#phone .ph i{position:absolute;top:-6px;right:-8px;background:#ff3b30;color:#fff;font-style:normal;font-size:.65rem;font-weight:800;border-radius:9px;padding:0 5px}
+#phone .pt{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#phone .pk{border:1px solid #fff6;border-radius:4px;padding:0 4px;font-size:.7rem;opacity:.7}
+#push{position:absolute;top:8px;left:50%;transform:translate(-50%,-140%);width:min(420px,90%);background:rgba(245,247,252,.97);color:#111;border-radius:16px;padding:10px 12px;z-index:9;box-shadow:0 8px 28px rgba(0,0,0,.45);transition:transform .3s,opacity .3s}
+#push.show{transform:translate(-50%,0)}#push.swipe{transform:translate(120%,0);opacity:0}#push.hidden{display:none}
+#push .pa{font-size:.72rem;color:#666;margin-bottom:3px}#push .opts{display:flex;gap:8px;margin-top:8px}#push .btn.alt{color:#111}
+.phonebig{max-width:460px;margin:0 auto;border:3px solid var(--acc);border-radius:24px;padding:10px 14px}
+.phonebig .pbar{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px}
+.btn:focus-visible,.btn:focus,.sw:focus,#lgEye:focus{outline:3px solid var(--acc2);outline-offset:2px}
+#reward{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:rgba(5,10,25,.72);overflow:hidden}
+#reward.hidden{display:none}#reward.off .rbox,#reward.off .rays,#reward.off .spark{opacity:0;transition:opacity .25s}
+#reward .rays{position:absolute;width:900px;height:900px;background:repeating-conic-gradient(rgba(255,213,79,.18) 0 10deg,transparent 10deg 20deg);border-radius:50%;animation:spin 8s linear infinite}
+#reward .rbox{position:relative;text-align:center;background:var(--box);color:var(--boxfg);border:3px solid var(--acc2);border-radius:20px;padding:16px 22px;max-width:min(440px,88%);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#reward .rt{font-weight:800;font-size:1.2rem;color:var(--acc2)}#reward .ri{font-size:5rem;line-height:1.2;animation:wob 1.2s ease-in-out infinite}#reward .rx{margin:4px 0 12px}
+#reward .spark{position:absolute;left:50%;top:50%;font-style:normal;font-size:1.4rem;animation:burst 1.4s ease-out infinite;transform:rotate(var(--a)) translateY(0)}
+.flyer{position:fixed;z-index:30;font-size:5rem;line-height:1;width:80px;height:80px;transition:left .75s cubic-bezier(.5,0,.6,1),top .75s cubic-bezier(.5,-.6,.6,1),transform .75s,opacity .75s;pointer-events:none}
+.bump{display:inline-block;animation:bump .6s}
+#panel .bags{display:flex;justify-content:center;gap:10px;font-size:2.6rem;margin:6px 0}#panel .bags span{position:relative;animation:pop .6s both}#panel .bags small{position:absolute;left:50%;top:52%;transform:translateX(-50%);font-size:1rem}
+#panel.confetti{background-image:radial-gradient(circle,#ffd54f 2px,transparent 3px),radial-gradient(circle,#ff6b6b 2px,transparent 3px),radial-gradient(circle,#38d6f5 2px,transparent 3px);background-size:60px 60px,80px 80px,70px 70px;animation:fall 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes wob{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+@keyframes burst{0%{transform:rotate(var(--a)) translateY(0) scale(.4);opacity:1}100%{transform:rotate(var(--a)) translateY(-220px) scale(1.2);opacity:0}}
+@keyframes bump{0%,100%{transform:scale(1)}40%{transform:scale(1.6)}}
+@keyframes fall{from{background-position:0 0,0 0,0 0}to{background-position:0 60px,0 80px,0 70px}}
+.phonebig .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.phonebig .app{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;color:var(--boxfg);border:2px solid transparent;border-radius:14px;padding:6px 2px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.phonebig .app span{font-size:1.9rem;background:var(--inp);border-radius:12px;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+.phonebig .app:focus{outline:none;border-color:var(--acc2)}.phonebig .app:disabled{opacity:.4}
+.phonebig #phq{width:100%;box-sizing:border-box;margin:6px 0}
+.phonebig .errs>div{border-bottom:1px solid #8884;padding:4px 0}.phonebig .no{color:var(--no)}.phonebig .ok{color:var(--ok)}
+.phonebig .theory{max-height:52vh;overflow:auto;padding-right:6px}.phonebig .theory h3{margin:10px 0 2px;font-size:1rem;color:var(--acc2)}.phonebig .theory p{margin:3px 0}
+.fcard{min-height:130px;margin:10px 0;border-radius:16px;border:3px solid var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;animation:pop .3s}
+.fcard.flip{border-color:var(--ok);animation:flipin .35s}.fcard .fw{font-size:1.5rem;font-weight:800}.fcard .fs{font-size:.8rem;opacity:.7}
+@keyframes flipin{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
 </style>
 </head><body>
 <div id="game">
  <div class="hud"><span class="lv" id="hLevel">–</span><span id="hQuests"></span><span id="hGifts"></span><span id="hMoney"></span><span class="sp"></span>
-  <span class="small">W/S walk · A/D turn · E talk · M menu</span><button class="linkbtn" id="lgMode">Lehrerbereich</button></div>
+  <span class="small">↑↓ walk · ←→ turn · SPACE talk · R/F look up/down · P phone · M menu</span><button class="linkbtn" id="lgMode">Lehrerbereich</button></div>
  <div id="view">
   <canvas id="cv3"></canvas><div id="hint"></div>
   <div class="ctrl"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
@@ -602,9 +637,9 @@ const LEVELS = [
   signs: [{x: 12, y: 12, t: 'KINO CENTER MAXX', big: true, out: true}, {x: 4, y: 0, t: 'SAAL 1'}, {x: 19, y: 0, t: 'SAAL 2'}, {x: 3, y: 6, t: 'TICKETS'},
           {x: 19, y: 6, t: 'POPCORN'}, {x: 4, y: 10, t: 'GAMING ZONE'}, {x: 18.5, y: 10, t: 'GIFT SHOP'}, {x: 5, y: 14, t: 'BUS'}],
   npcs: [
-   {id: 'cashier', x: 3, y: 7, look: 'staff', name: 'Ticket seller', pools: ['u6first'], hi: 'If you want a ticket, you will have to answer my questions!'},
-   {id: 'popcorn', x: 19, y: 7, look: 'staff2', name: 'Popcorn seller', pools: ['u6second'], hi: 'If I had a million francs, I would eat popcorn every day! Dream with me!'},
-   {id: 'usher', x: 5, y: 5, look: 'staff', name: 'Usher', pools: ['u6mix'], hi: 'Real or a dream? Only clever people get into Saal 1!'},
+   {id: 'cashier', x: 3, y: 7, look: 'staff', name: 'Ticket seller', pools: ['u6first', 'u6cond12'], hi: 'If you want a ticket, you will have to answer my questions!'},
+   {id: 'popcorn', x: 19, y: 7, look: 'staff2', name: 'Popcorn seller', pools: ['u6second', 'u6cond12'], hi: 'If I had a million francs, I would eat popcorn every day! Dream with me!'},
+   {id: 'usher', x: 5, y: 5, look: 'staff', name: 'Usher', pools: ['u6mix', 'u6cond12'], hi: 'Real or a dream? Only clever people get into Saal 1!'},
    {id: 'security', x: 9, y: 11, look: 'guard', name: 'Security', pools: ['u6fix'], hi: 'Stop! These sentences are broken. Fix them!'},
    {id: 'fan', x: 19, y: 2, look: 'friend2', name: 'Film fan', pools: ['u6voc'], hi: 'I love science fiction films! Do you know these words?'},
    {id: 'boss_maxx', x: 12, y: 2, look: 'boss', name: 'Cinema boss', boss: true}],
@@ -672,10 +707,11 @@ const LEVELS = [
   npcs: [
    {id: 'electro', x: 2, y: 2, look: 'staff', name: 'Electronics seller', pools: ['u6second', 'u5pc'], hi: 'If I sold you headphones, would you answer my questions?'},
    {id: 'sports', x: 7, y: 2, look: 'staff2', name: 'Sports seller', pools: ['u6first', 'u5ps'], hi: 'If you answer well, you will get the best sneakers!'},
-   {id: 'fashion', x: 16, y: 2, look: 'staff', name: 'Fashion seller', pools: ['u6mix', 'u5mix'], hi: 'Mix and match – like grammar! Are you ready?'},
+   {id: 'fashion', x: 16, y: 2, look: 'staff', name: 'Fashion seller', pools: ['u6cond12', 'u5mix'], hi: 'Mix and match – like grammar! Are you ready?'},
    {id: 'music', x: 21, y: 2, look: 'old', name: 'Music + books', pools: ['u5book', 'u6voc'], hi: 'Books and words – my favourite things!'},
    {id: 'food', x: 4, y: 10, look: 'staff2', name: 'Food court cook', pools: ['u5voc', 'u6voc'], hi: 'Sausage, bread, porridge … Do you know the words?'},
    {id: 'info', x: 12, y: 9, look: 'guard', name: 'Info desk', pools: ['u5qn', 'u5fix', 'u6fix'], hi: 'Questions and mistakes – that’s my job!'},
+   {id: 'unlucky', x: 9, y: 10, look: 'friend2', name: 'Unlucky shopper', pools: ['u6third', 'u6cond'], hi: 'Oh no! If I had come earlier, I would have got the last sneakers … Bonus: the THIRD conditional (if + had done, would have done)!'},
    {id: 'elf', x: 14, y: 7, look: 'santa', name: 'Christmas elf', pools: ['u5verbs'], hi: 'Santa forgot his verbs! Can you help?'}],
   objects: [{x: 21, y: 14, type: 'travel'}, {x: 3, y: 7, type: 'arcade'}, {x: 4, y: 7, type: 'arcade'}, {x: 5, y: 7, type: 'wd'},
             {x: 1, y: 1, type: 'shop'}, {x: 2, y: 1, type: 'shop'}, {x: 3, y: 1, type: 'shop'}, {x: 6, y: 1, type: 'shop'}, {x: 7, y: 1, type: 'shop'}, {x: 8, y: 1, type: 'shop'},
@@ -684,11 +720,11 @@ const LEVELS = [
   boss: {quests: 4, final: true}}
 ];
 const GIFTS = {
-  voucher: {name: 'Cinema voucher', for: 'your best friend', price: 30, icon: '🎟️'},
-  book: {name: 'Book “Oliver Twist”', for: 'Dad', price: 30, icon: '📖'},
-  candle: {name: 'Christmas candle', for: 'Mum', price: 20, icon: '🕯️'},
-  headphones: {name: 'Headphones', for: 'your sister / brother', price: 50, icon: '🎧'},
-  sneakers: {name: 'Sneakers', for: 'you!', price: 60, icon: '👟'}};
+  voucher: {name: 'Cinema voucher', for: 'your best friend', price: 25, icon: '🎟️'},
+  book: {name: 'Book “Oliver Twist”', for: 'Dad', price: 20, icon: '📖'},
+  candle: {name: 'Christmas candle', for: 'Mum', price: 15, icon: '🕯️'},
+  headphones: {name: 'Headphones', for: 'your sister / brother', price: 40, icon: '🎧'},
+  sneakers: {name: 'Sneakers', for: 'you!', price: 50, icon: '👟'}};
 // travel routes: [from, to, vehicle, minigame pool]
 const ROUTES = [['home', 'maxx', 'car'], ['maxx', 'emmen', 'bus'], ['emmen', 'mall', 'train']];
 const PASS = {tank: 6, wd: 12}; // minimum scores at the machines before the level boss
@@ -718,12 +754,42 @@ const vocItems = (list, tag) => list.flatMap(([en, de, alts], i) => [
   {k: 'voc', q: de, a: alts || [en], id: `${tag}t${i}`, en},
   {k: 'vmc', q: de, c: en, list, id: `${tag}m${i}`}]);
 const flat = id => STATIONS.find(s => s.id === id).levels.flatMap(l => l.items);
+
+// ---- Conditional 3 (on the theory sheet, not in the test) ----
+const U6THIRD = [
+  {q: 'If I ___ (know) about the sale, I ___ (buy) the sneakers yesterday.', a: [['had known', "'d known"], ['would have bought', "'d have bought"]]},
+  {q: 'If we ___ (leave) earlier, we ___ (not miss) the bus.', a: [['had left', "'d left"], ["wouldn't have missed", 'would not have missed']]},
+  {q: 'If Oliver ___ (not ask) for more, Mr Bumble ___ (not be) so angry.', a: [["hadn't asked", 'had not asked'], ["wouldn't have been", 'would not have been']]},
+  {q: 'If you ___ (study) harder, you ___ (pass) the test.', a: [['had studied', "'d studied"], ['would have passed', "'d have passed"]]},
+  {q: 'If it ___ (not snow), the S-Bahn ___ (be) on time.', a: [["hadn't snowed", 'had not snowed'], ['would have been', "'d have been"]]},
+  {q: 'If Mum ___ (not drive) me, I ___ (walk) to Emmenbrücke.', a: [["hadn't driven", 'had not driven'], ['would have walked', "'d have walked"]]},
+  {q: 'If I ___ (see) you at the mall, I ___ (say) hello.', a: [['had seen', "'d seen"], ['would have said', "'d have said"]]},
+  {q: 'If Nancy ___ (not help) Oliver, he ___ (stay) with Fagin.', a: [["hadn't helped", 'had not helped'], ['would have stayed', "'d have stayed"]]},
+  {q: 'If the cinema ___ (be) open, we ___ (watch) a film.', a: [['had been', "'d been"], ['would have watched', "'d have watched"]]},
+  {q: 'If you ___ (call) me, I ___ (come) with you.', a: [['had called', "'d called"], ['would have come', "'d have come"]]},
+  {q: 'If I had saved my money, I ___ (buy) the headphones.', a: [['would have bought', "'d have bought"]]},
+  {q: 'If she ___ (wake up) earlier, she would have caught the bus.', a: [['had woken up', "'d woken up"]]},
+  {q: 'We would have won the game if we ___ (play) better.', a: [['had played', "'d played"]]},
+  {q: 'If Oliver had stayed with Mr Sowerberry, he ___ (never meet) Jack Dawkins.', a: [['would never have met', "'d never have met"]]},
+  {q: 'If they ___ (not lose) the map, they would have found the shop.', a: [["hadn't lost", 'had not lost']]},
+  {q: 'If he had listened to me, he ___ (not get) lost.', a: [["wouldn't have got", 'would not have got', "wouldn't have gotten", 'would not have gotten']]}
+];
+const CLS3 = [
+  ['If I had found the shop, I would have bought a present.', 'Third'], ['If you hurry, you will catch the bus.', 'First'],
+  ['If I were rich, I would buy a car.', 'Second'], ['If we had left on time, we wouldn’t have missed the film.', 'Third'],
+  ['If it rains tomorrow, we will stay inside.', 'First'], ['If I lived in Ebikon, I would go to the mall every day.', 'Second'],
+  ['If Oliver hadn’t run away, he would have stayed in the workhouse.', 'Third'], ['If you help me, I’ll give you CHF 5.', 'First'],
+  ['If she had more time, she would learn French.', 'Second'], ['If they had asked me, I would have helped them.', 'Third'],
+  ['If I see Santa, I will ask for a new phone.', 'First'], ['If I had a dog, I would walk it every day.', 'Second']
+].map(([q, c]) => ({k: 'cls', three: true, q, c}));
+const gapsOf = id => flat(id).filter(it => !it.k || it.k === 'gap');
 const POOLS = {
   u5book: U5.book, u5verbs: U5.verbs, u5ps: U5.ps, u5pc: U5.pc, u5mix: U5.mix, u5qn: U5.qn, u5fix: U5.fix, u5voc: vocItems(VOCAB5, 'v5'),
-  u6first: flat('T'), u6second: flat('D'), u6mix: flat('C'), u6fix: flat('W'), u6voc: vocItems(VOCAB, 'v6')};
+  u6first: flat('T'), u6second: flat('D'), u6mix: flat('C'), u6fix: flat('W'), u6voc: vocItems(VOCAB, 'v6'),
+  u6cond12: gapsOf('T').concat(gapsOf('D'), gapsOf('C')).map(it => Object.assign({}, it)), u6third: U6THIRD, u6cond: gapsOf('T').concat(gapsOf('D'), U6THIRD, CLS3).map(it => Object.assign({}, it))};
 const TOPIC = {u5book: 'Oliver Twist (book)', u5verbs: 'Irregular verbs', u5ps: 'Past simple', u5pc: 'Past continuous', u5mix: 'Past simple or continuous?',
   u5qn: 'Questions & negatives', u5fix: 'Find the mistake (U5)', u5voc: 'Vocabulary Unit 5', u6first: 'First conditional', u6second: 'Second conditional',
-  u6mix: 'First or second?', u6fix: 'Find the mistake (U6)', u6voc: 'Vocabulary Unit 6'};
+  u6mix: 'First or second?', u6cond12: 'Conditionals 1 + 2 mixed', u6third: 'Third conditional (bonus)', u6cond: 'Conditionals 1, 2, 3 mixed', u6fix: 'Find the mistake (U6)', u6voc: 'Vocabulary Unit 6'};
 Object.entries(POOLS).forEach(([p, items]) => items.forEach((it, i) => { it.pool = p; it.qid = p + ':' + (it.id || i); }));
 const ALL_ITEMS = {}; Object.values(POOLS).forEach(a => a.forEach(it => ALL_ITEMS[it.qid] = it));
 const draw = pools => pick(POOLS[pick(pools)]);
@@ -736,7 +802,7 @@ function norm(s) {
 }
 const same = (g, list) => list.some(x => norm(x) === norm(g));
 function solution(it) {
-  if (it.k === 'cls') return it.c + (it.c === 'First' ? ' – real' : ' – a dream');
+  if (it.k === 'cls') return it.c + ({First: ' – real', Second: ' – a dream', Third: ' – the past, too late'}[it.c]);
   if (it.k === 'mc' || it.k === 'vmc') return it.c;
   if (it.k === 'fix' || it.k === 'voc') return it.a[0];
   return it.a.map(g => g[0]).join(' … ');
@@ -805,6 +871,9 @@ function hud() {
   $('#hGifts').textContent = '🎁 ' + Object.keys(S.gifts).length + '/5';
   const need = l.unlock ? `${Math.min(levelQuests(l.id), l.unlock.quests)}/${l.unlock.quests} ★` : `${levelQuests(l.id)}/${questTotal(l.id)} ★`;
   $('#hQuests').textContent = need;
+  let hb = $('#hBag'); if (!hb) { hb = document.createElement('span'); hb.id = 'hBag'; $('#hGifts').after(hb); }
+  hb.textContent = '🎒 ' + (S.bag || []).filter(x => x !== 'backpack').length + '/3';
+  phoneUI();
 }
 
 /* ---------- overlays ---------- */
@@ -818,7 +887,8 @@ function nextLine() {
   $('#dlg').classList.remove('hidden');
 }
 document.addEventListener('DOMContentLoaded', () => {});
-function panel(html) { busy = true; const P = $('#panel'); P.innerHTML = html; P.classList.remove('hidden'); return P; }
+function panel(html) { busy = true; const P = $('#panel'); P.innerHTML = html; P.classList.remove('hidden');
+  setTimeout(() => { if (!P.contains(document.activeElement)) { const b = P.querySelector('input,textarea,button:not([disabled])'); b && b.focus(); } }, 40); return P; }
 function closePanel() { $('#panel').classList.add('hidden'); busy = false; }
 function board(title, text, done) {
   const P = panel(`<div class="board"><div class="bt">${esc(title)}</div><div class="bx">${esc(text)}</div><button class="btn" id="bok">OK ▶</button></div>`);
@@ -835,10 +905,10 @@ function ask(it, opts) {
   else if (k === 'fix') body = `<div>One mistake! Write the correct sentence.</div><div class="q wrong">${esc(it.q)}</div><textarea spellcheck="false">${esc(it.q.replace(/’/g, "'"))}</textarea>`;
   else {
     let o;
-    if (k === 'cls') { o = ['First', 'Second']; body = `<div class="q">${esc(it.q)}</div><div>Real (first) or a dream (second)?</div>`; }
+    if (k === 'cls') { o = it.three ? ['First', 'Second', 'Third'] : ['First', 'Second']; body = `<div class="q">${esc(it.q)}</div><div>${it.three ? 'Which conditional is it?' : 'Real (first) or a dream (second)?'}</div>`; }
     else if (k === 'mc') { o = shuffle(it.o); body = `<div class="q">${esc(it.q).replace('___', '_____')}</div>`; }
     else { const pool = it.list || VOCAB; o = shuffle([it.c].concat(shuffle(pool.filter(v => v[0] !== it.c)).slice(0, 3).map(v => v[0]))); body = `<div>What’s the English word?</div><div class="de">${esc(it.q)}</div>`; }
-    body += `<div class="opts">${o.map(x => `<button class="btn alt opt" data-o="${esc(x)}">${k === 'cls' ? (x === 'First' ? 'First – real' : 'Second – a dream') : esc(x)}</button>`).join('')}</div>`;
+    body += `<div class="opts">${o.map(x => `<button class="btn alt opt" data-o="${esc(x)}">${k === 'cls' ? ({First: 'First – real', Second: 'Second – a dream', Third: 'Third – the past'}[x]) : esc(x)}</button>`).join('')}</div>`;
   }
   const typed = !['cls', 'mc', 'vmc'].includes(k);
   const P = panel(`<div class="qt">${esc(opts.title || '')}</div><div class="topic">${esc(TOPIC[it.pool] || '')}</div>${opts.sub || ''}${body}
@@ -873,7 +943,7 @@ function ask(it, opts) {
 function series(pools, n, title, cb) {
   let i = 0, right = 0;
   const next = () => { if (i >= n) return cb(right); i++;
-    ask(draw(pools), {title: `${title} (${i}/${n})`, onResult: ok => { if (ok) { right++; gain(5); } next(); }}); };
+    ask(draw(pools), {title: `${title} (${i}/${n})`, onResult: ok => { if (ok) { right++; gain(1); } next(); }}); };
   next();
 }
 function gain(n) { S.money = Math.max(0, S.money + n); hud(); }
@@ -896,12 +966,12 @@ function talk(n) {
       'You’ll find them in the Kino Center Maxx, the Emmen Center and the Mall of Switzerland.', 'But you need money! Help people with their English and they will pay you.',
       'Let’s start: answer 3 questions right!'], () => questRun(n));
   }
-  if (!S.quests[n.id]) return say(n.name, [n.hi, 'Answer 3 questions right in a row – then I’ll pay you CHF 15!'], () => questRun(n));
-  say(n.name, ['Hi again! One more question for CHF 2?'], () => ask(draw(n.pools), {title: n.name, onResult: ok => { if (ok) gain(2); scheduleSave(); }}));
+  if (!S.quests[n.id]) return say(n.name, [n.hi, 'Answer 3 questions right in a row! You get CHF 1 for every right answer – and a bonus of CHF 5 at the end.'], () => questRun(n));
+  say(n.name, ['Hi again! One more question for CHF 1?'], () => ask(draw(n.pools), {title: n.name, onResult: ok => { if (ok) gain(1); scheduleSave(); }}));
 }
 function questRun(n) {
   series(n.pools, 3, n.name, right => {
-    if (right === 3) { S.quests[n.id] = 1; gain(15); hud(); scheduleSave(); say(n.name, ['Perfect – all 3 right! Here are CHF 15. 💰'], checkUnlock); }
+    if (right === 3) { S.quests[n.id] = 1; gain(5); hud(); scheduleSave(); say(n.name, ['Perfect – all 3 right! Here’s your bonus: CHF 5. 💰'], checkUnlock); }
     else say(n.name, [`${right} of 3 right. Come back and try again!`]);
   });
 }
@@ -978,7 +1048,7 @@ function bossTalk(n) {
     let i = 0, right = 0;
     const next = () => { if (i >= 8) return end(); i++; ask(draw(pools), {title: `⚔ ${n.name} (${i}/8)`, sub: `<div class="bar"><i style="width:${i / 8 * 100}%"></i></div>`, onResult: ok => { if (ok) right++; next(); }}); };
     const end = () => {
-      if (right >= 6) { S.bosses[id] = 1; S.unlocked[b.next] = 1; gain(20); scheduleSave(true); board('🏆 YOU WON!', `${right}/8 right! ${b.text}`); }
+      if (right >= 6) { S.bosses[id] = 1; S.unlocked[b.next] = 1; gain(10); scheduleSave(true); giveBag(id, () => board('🏆 YOU WON!', `${right}/8 right! ${b.text}`)); }
       else say(n.name, [`${right}/8 right. Not enough! Practise more and come back.`]);
     };
     next();
@@ -986,12 +1056,12 @@ function bossTalk(n) {
 }
 function wdMachine() {
   const l = LV(S.level);
-  say('Gaming Zone', ['WORD DEFENSE! 📱 Words fly to the core. Type the English word and press ENTER before they arrive.', `You need ${PASS.wd}/15 for the boss. Every word: CHF 1.`],
+  say('Gaming Zone', ['WORD DEFENSE! 📱 German words fly to the core. Type the English word and press ENTER before they arrive.', 'It starts slowly and gets faster and faster. You have 8 lives ♥ – typing mistakes don’t cost a life, only words that reach the core.', `You need ${PASS.wd}/15 for the boss. Every word: CHF 1.`],
     () => wordDefense({pools: l.wdPools || ['u6voc'], title: l.name, onEnd: score => { S.passed[S.level] = S.passed[S.level] || {}; S.passed[S.level].wd = Math.max(passed(S.level, 'wd'), score); scheduleSave(true); }}));
 }
 function arcade() {
   const l = LV(S.level);
-  say('Gaming Zone', ['TANK BATTLE! 🎮 Shoot the tank with the RIGHT answer.', `Arrow keys = drive · SPACE = shoot. You need ${PASS.tank}/8 for the boss. Every right answer: CHF 5.`],
+  say('Gaming Zone', ['TANK BATTLE! 🎮 Shoot the tank with the RIGHT answer.', `Arrow keys = drive · SPACE = shoot. You need ${PASS.tank}/8 for the boss. Every right answer: CHF 2.`],
     () => tankBattle({pools: l.arcadePools || ['u6mix'], onEnd: right => { S.passed[S.level] = S.passed[S.level] || {}; S.passed[S.level].tank = Math.max(passed(S.level, 'tank'), right); scheduleSave(true); }}));
 }
 function shop() {
@@ -1000,7 +1070,7 @@ function shop() {
     const P = panel(`<div class="qt">🛍️ Gift shop – ${esc(l.name)}</div><div>You have <b>CHF ${S.money}</b>.</div>
       <div class="opts col">${(l.shop || []).map(g => { const G = GIFTS[g], have = S.gifts[g]; return `<button class="btn ${have ? 'alt' : ''}" data-g="${g}" ${have || S.money < G.price ? 'disabled' : ''}>${G.icon} ${esc(G.name)} for ${esc(G.for)} – CHF ${G.price} ${have ? '✔' : ''}</button>`; }).join('')}</div>
       <div class="fb">${msg || 'Which present do you want to buy?'}</div><button class="btn alt" id="sx">Leave</button>`);
-    P.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const G = GIFTS[b.dataset.g]; S.money -= G.price; S.gifts[b.dataset.g] = 1; hud(); scheduleSave(true); render(`${G.icon} You bought: ${G.name}! Thank you!`); });
+    P.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const G = GIFTS[b.dataset.g]; S.money -= G.price; S.gifts[b.dataset.g] = 1; scheduleSave(true); closePanel(); rewardAnim(G.icon, `You bought: ${G.name}!`, `A present for ${G.for}. Into the shopping bag with it! 🛍️`, '#hGifts', () => render(`${G.icon} Thank you! ${Object.keys(S.gifts).length}/5 presents.`)); });
     $('#sx').onclick = closePanel;
   };
   render();
@@ -1014,7 +1084,7 @@ function checkout() {
     const pools = Object.keys(POOLS); let i = 0, right = 0;
     const next = () => { if (i >= 8) return end(); i++; ask(draw(pools), {title: `🎄 Christmas queue (${i}/8)`, sub: `<div class="bar"><i style="width:${i / 8 * 100}%"></i></div>`, onResult: ok => { if (ok) right++; next(); }}); };
     const end = () => {
-      if (right >= 6) { S.finished = true; gain(50); scheduleSave(true); finale(right); }
+      if (right >= 6) { S.finished = true; gain(20); scheduleSave(true); giveBag('mall', () => finale(right)); }
       else say('Cashier', [`${right}/8 right. Not enough – the queue is still too long. Try again!`]);
     };
     next();
@@ -1024,8 +1094,211 @@ function finale(right) {
   const P = panel(`<div class="board"><div class="bt">🎄 MERRY CHRISTMAS! 🎄</div>
    <div class="bx">Well done, ${esc(USER.name.split(' ')[0])}! You found all presents:</div>
    <div class="gifts">${Object.keys(GIFTS).map(g => `<div>${GIFTS[g].icon} ${esc(GIFTS[g].name)} <small>for ${esc(GIFTS[g].for)}</small></div>`).join('')}</div>
+   <div class="bags">${Object.keys(S.gifts).map((g, i) => `<span style="animation-delay:${i * .25}s">🛍️<small>${GIFTS[g].icon}</small></span>`).join('')}<span style="animation-delay:1.3s">🎒<small>${S.bag.filter(x => x !== 'backpack').map(x => BAG[x].icon).join('')}</small></span></div>
+   <div class="bx">You carry ${Object.keys(S.gifts).length} shopping bags and your full backpack home. 🏠🎄</div>
    <div class="bx">Christmas queue: ${right}/8 · Money left: CHF ${S.money}</div><button class="btn" id="fx">Continue ▶</button></div>`);
-  $('#fx').onclick = closePanel;
+  P.classList.add('confetti');
+  $('#fx').onclick = () => { P.classList.remove('confetti'); closePanel(); };
+}
+
+
+/* ---------- backpack & reward animations ---------- */
+const BAG = {
+  backpack: {icon: '🎒', name: 'Your backpack', text: 'Mum gives you her old red backpack. Every boss you beat puts a reward in it!'},
+  maxx: {icon: '🍿', name: 'Popcorn + free cinema ticket', text: 'The cinema boss is impressed! The popcorn and a free ticket go into your backpack.'},
+  emmen: {icon: '🍪', name: 'Gingerbread heart', text: 'The center manager gives you a big gingerbread heart from the Christmas market.'},
+  mall: {icon: '⭐', name: 'Golden Christmas star', text: 'You are the Christmas Shopping Champion! The golden star goes on top of your backpack.'}
+};
+function rewardAnim(icon, title, text, target, done) {
+  busy = true;
+  let el = $('#reward'); if (!el) { el = document.createElement('div'); el.id = 'reward'; $('#dlg').parentNode.appendChild(el); }
+  el.className = 'on';
+  el.innerHTML = `<div class="rays"></div><div class="rbox"><div class="rt">${esc(title)}</div><div class="ri">${icon}</div><div class="rx">${esc(text)}</div>
+    <button class="btn" id="rok">${target === '#hBag' ? '🎒 Put it in my backpack' : '🛍️ Put it in my bag'} ▶</button></div>`;
+  for (let i = 0; i < 18; i++) { const s = document.createElement('i'); s.className = 'spark'; s.textContent = pick(['✨', '⭐', '❄️', '🎉']); s.style.setProperty('--a', (i * 20) + 'deg'); s.style.animationDelay = (i % 6) * .08 + 's'; el.appendChild(s); }
+  const b = $('#rok'); setTimeout(() => b.focus(), 50);
+  b.onclick = () => {
+    const ic = el.querySelector('.ri'), from = ic.getBoundingClientRect(), tg = $(target), to = tg ? tg.getBoundingClientRect() : {left: 0, top: 0, width: 0, height: 0};
+    const fly = document.createElement('div'); fly.className = 'flyer'; fly.textContent = icon; document.body.appendChild(fly);
+    fly.style.left = from.left + 'px'; fly.style.top = from.top + 'px';
+    el.className = 'off';
+    requestAnimationFrame(() => requestAnimationFrame(() => { fly.style.left = (to.left + to.width / 2 - 20) + 'px'; fly.style.top = (to.top + to.height / 2 - 20) + 'px'; fly.style.transform = 'scale(.35) rotate(360deg)'; fly.style.opacity = '.4'; }));
+    setTimeout(() => { fly.remove(); el.className = 'hidden'; el.innerHTML = ''; if (tg) { tg.classList.remove('bump'); void tg.offsetWidth; tg.classList.add('bump'); }
+      busy = false; hud(); R.updateLook && R.updateLook(); done && done(); }, 850);
+  };
+}
+function giveBag(id, done) {
+  if (S.bag.includes(id)) return done && done();
+  S.bag.push(id); scheduleSave(true);
+  rewardAnim(BAG[id].icon, BAG[id].name, BAG[id].text, '#hBag', done);
+}
+
+/* ---------- phone: next goal, messages, push notifications ---------- */
+function goals() {
+  const id = S.level, l = LV(id), out = [];
+  const vName = v => ({car: 'Mum’s car', bus: 'the bus', train: 'the S-Bahn'}[v]);
+  if (id === 'home') {
+    const q = levelQuests('home');
+    if (q < 2) out.push(`Help Mum and Luca: answer 3 questions right in a row (${q}/2 ★).`);
+    else out.push('Go to Mum’s car 🚗 and drive to the Kino Center Maxx.');
+    return out;
+  }
+  const route = ROUTES.find(r => r[0] === id);
+  if (id !== 'mall' && (S.bosses[id] || FLAGS.finale)) out.push(`Take ${vName(route[2])} to the ${LV(route[1]).name}.`);
+  else if (!reqOk(id)) {
+    reqs(id).filter(r => r.have < r.need).forEach(r => out.push(r.of ? `Play ${r.t.replace(' (gaming zone)', '')} in the gaming zone: ${r.have}/${r.of} (you need ${r.need}).` : `Solve quests – talk to people with a yellow ! (${r.have}/${r.need} ★).`));
+  } else if (id !== 'mall') out.push(`You are ready! Challenge the ${(l.npcs.find(n => n.boss) || {}).name} ⚔ (red marker).`);
+  (l.shop || []).filter(g => !S.gifts[g]).forEach(g => out.push(`Buy the ${GIFTS[g].name} for ${GIFTS[g].for} in the gift shop (CHF ${GIFTS[g].price}).`));
+  if (id === 'mall' && !S.finished) {
+    const n = Object.keys(S.gifts).length;
+    if (FLAGS.finale || (reqOk('mall') && n >= 5)) out.unshift('Go to the checkout 🎄 and play the Christmas finale!');
+    else if (n < 5) Object.keys(GIFTS).filter(g => !S.gifts[g] && !(l.shop || []).includes(g)).forEach(g => out.push(`You still need the ${GIFTS[g].name} – go back and buy it!`));
+  }
+  if (!out.length) out.push(S.finished ? 'Mission complete! Merry Christmas! 🎄 Play more to earn money.' : 'Earn more money: talk to people again (CHF 1 per right answer).');
+  return out;
+}
+function phoneUI() {
+  let p = $('#phone');
+  if (!p) { p = document.createElement('div'); p.id = 'phone'; $('#dlg').parentNode.appendChild(p); p.onclick = () => openPhone(); }
+  if (!S) { p.classList.add('hidden'); return; }
+  p.classList.remove('hidden');
+  const unread = (S.msgs || []).filter(m => !m.read).length;
+  p.innerHTML = `<span class="ph">📱${unread ? `<i>${unread}</i>` : ''}</span><span class="pt"><b>Next:</b> ${esc(goals()[0])}</span><span class="pk">P</span>`;
+}
+const VERBS = U5.verbs.map(v => { const m = /<b>(.*?)<\/b>\s*<i>\((.*?)\)<\/i>/.exec(v.q) || []; return {en: m[1] || '', de: m[2] || '', ps: v.a[0].join(' / '), pp: v.a[1].join(' / ')}; });
+const DECKS = {
+  u6: {t: '📗 Unit 6 words', cards: () => VOCAB.map(v => ({f: v[1], b: v[0]}))},
+  u5: {t: '📘 Unit 5 words', cards: () => VOCAB5.map(v => ({f: v[1], b: v[0]}))},
+  verbs: {t: '🔁 Irregular verbs', cards: () => VERBS.map(v => ({f: `${v.de}  (${v.en})`, b: `${v.en} – ${v.ps} – ${v.pp}`}))}
+};
+const LEVEL_DECKS = {home: ['u6'], maxx: ['u6'], emmen: ['u5', 'verbs'], mall: ['u6', 'u5', 'verbs']};
+const THEORY = `
+<h3>1️⃣ First conditional – real / possible</h3>
+<p><b>If + present simple, … will + verb</b></p>
+<p>If it <b>snows</b> tomorrow, we <b>will build</b> a snowman.<br>If you <b>help</b> me, I<b>’ll give</b> you CHF 5.</p>
+<p><small>➜ Something can really happen (heute, morgen, bald). Never <i>will</i> in the if-part!</small></p>
+<h3>2️⃣ Second conditional – a dream / unreal now</h3>
+<p><b>If + past simple, … would + verb</b></p>
+<p>If I <b>had</b> a million francs, I <b>would buy</b> a car.<br>If I <b>were</b> you, I <b>would</b> ask the teacher.</p>
+<p><small>➜ Not real or very unlikely (Traum, Vorstellung). With I/he/she/it you can say <i>were</i>.</small></p>
+<h3>3️⃣ Third conditional – the past, too late</h3>
+<p><b>If + had + past participle, … would have + past participle</b></p>
+<p>If I <b>had known</b> about the sale, I <b>would have bought</b> the sneakers.<br>If we <b>hadn’t missed</b> the bus, we <b>wouldn’t have been</b> late.</p>
+<p><small>➜ Something in the past that did NOT happen – you can’t change it anymore (hätte … wäre …).</small></p>
+<h3>🔀 Comma</h3>
+<p>If-part first ➜ comma: <i>If it rains, we will stay inside.</i><br>If-part second ➜ no comma: <i>We will stay inside if it rains.</i></p>
+<h3>⏪ Unit 5: past simple or past continuous?</h3>
+<p><b>Past simple</b> (finished action): I <b>bought</b> a present yesterday. Did you <b>buy</b>…? I <b>didn’t buy</b>…</p>
+<p><b>Past continuous</b> (was/were + -ing, action in progress): I <b>was walking</b> home …</p>
+<p>Together: I <b>was walking</b> home <b>when</b> it <b>started</b> to snow. <b>While</b> Oliver <b>was sleeping</b>, Fagin <b>looked</b> at his treasure.</p>`;
+function openPhone(app) {
+  if (!S) return;
+  if (busy && !$('#panel').querySelector('.phonebig')) return;
+  (S.msgs || []).forEach(m => m.read = 1); phoneUI();
+  const muteOk = !!S.bosses.maxx || S.level === 'mall';
+  const head = t => `<div class="pbar"><span>${t}</span><span>${S.mute ? '🔕 ' : ''}${new Date().toTimeString().slice(0, 5)}</span></div>`;
+  const back = `<button class="btn alt" id="phb">◀ Home</button>`;
+  const wrong = Object.entries(S.wrong || {}).filter(([id]) => ALL_ITEMS[id]).sort((a, b) => b[1].t - a[1].t);
+  let html = '';
+  if (!app) {
+    const apps = [['todo', '✅', 'To do'], ['cards', '📇', 'Flashcards'], ['dict', '🔎', 'Dictionary'], ['errors', '❌', `Mistakes (${wrong.length})`],
+      ['theory', '📄', 'Theory'], ['msgs', '💬', 'Messages'], ['bag', '🎒', 'Backpack'], ['mute', S.mute ? '🔕' : '🔔', muteOk ? (S.mute ? 'Muted' : 'Sound on') : 'Mute 🔒']];
+    html = head('📱 My phone') + `<div class="apps">${apps.map(([id, i, t]) => `<button class="app" data-app="${id}" ${id === 'mute' && !muteOk ? 'disabled' : ''}><span>${i}</span>${esc(t)}</button>`).join('')}</div>
+      <div class="list"><b>Next:</b> ${esc(goals()[0])}</div><button class="btn" id="phx">Close phone ▶</button>`;
+  } else if (app === 'todo') {
+    html = head('✅ To do') + `<div class="list">${goals().map(g => `<div>➜ ${esc(g)}</div>`).join('')}</div>
+      <div class="list"><b>🎁 Shopping list</b>${Object.keys(GIFTS).map(g => `<div>${S.gifts[g] ? '✅' : '⬜'} ${GIFTS[g].icon} ${esc(GIFTS[g].name)} <small>for ${esc(GIFTS[g].for)} · CHF ${GIFTS[g].price}</small></div>`).join('')}</div>` + back;
+  } else if (app === 'msgs') {
+    html = head('💬 Messages') + `<div class="list">${(S.msgs || []).slice(-8).reverse().map(m => `<div>${m.i} <b>${esc(m.from)}:</b> ${esc(m.text)}</div>`).join('') || '<div><small>No messages yet.</small></div>'}</div>` + back;
+  } else if (app === 'bag') {
+    html = head('🎒 Backpack') + `<div class="list">${S.bag.filter(x => x !== 'backpack').map(x => `<div>${BAG[x].icon} ${esc(BAG[x].name)}</div>`).join('') || '<div><small>Still empty – beat a boss!</small></div>'}
+      <div>🛍️ Shopping bags: ${Object.keys(S.gifts).map(g => GIFTS[g].icon).join(' ') || '–'}</div></div>` + back;
+  } else if (app === 'theory') {
+    html = head('📄 Theory') + `<div class="theory">${THEORY}</div>` + back;
+  } else if (app === 'errors') {
+    html = head(`❌ My mistakes (${wrong.length})`) + (wrong.length ? `<button class="btn" id="phpr">🔁 Practise my mistakes</button>` : '') +
+      `<div class="list errs">${wrong.slice(0, 40).map(([id, x]) => `<div><small>${esc(TOPIC[ALL_ITEMS[id].pool] || '')}</small><br>${esc(plain(ALL_ITEMS[id]))}<br>✘ <span class="no">${esc(x.ans)}</span> ➜ ✔ <b class="ok">${esc(solution(ALL_ITEMS[id]))}</b></div>`).join('') || '<div>No mistakes – great! 🎉</div>'}</div>` + back;
+  } else if (app === 'dict') {
+    html = head('🔎 Dictionary') + `<input id="phq" placeholder="Search English or German …" autocomplete="off" spellcheck="false"><div class="list" id="phres"></div>` + back;
+  } else if (app === 'cards') {
+    const mine = LEVEL_DECKS[S.level] || ['u6'];
+    html = head('📇 Flashcards') + `<div>Which cards?</div><div class="opts col">${Object.keys(DECKS).map(d => `<button class="btn ${mine.includes(d) ? '' : 'alt'}" data-deck="${d}">${DECKS[d].t}${mine.includes(d) ? ' ⭐ this level' : ''}</button>`).join('')}</div>` + back;
+  }
+  const P = panel(`<div class="phonebig">${html}</div>`);
+  P.querySelectorAll('[data-app]').forEach(b => b.onclick = () => {
+    if (b.dataset.app === 'mute') { S.mute = !S.mute; scheduleSave(); return openPhone(); }
+    openPhone(b.dataset.app); });
+  const x = $('#phx'); if (x) x.onclick = () => { closePanel(); phoneUI(); };
+  const bk = $('#phb'); if (bk) bk.onclick = () => openPhone();
+  const pr = $('#phpr'); if (pr) pr.onclick = () => practiseMistakes(wrong.map(w => ALL_ITEMS[w[0]]));
+  P.querySelectorAll('[data-deck]').forEach(b => b.onclick = () => flashcards(b.dataset.deck));
+  const q = $('#phq');
+  if (q) {
+    const all = VOCAB.map(v => ({en: v[0], de: v[1], u: 'U6'})).concat(VOCAB5.map(v => ({en: v[0], de: v[1], u: 'U5'})), VERBS.map(v => ({en: `${v.en} – ${v.ps} – ${v.pp}`, de: v.de, u: 'verb'})));
+    const show = () => { const s = norm(q.value); const hits = s ? all.filter(w => norm(w.en).includes(s) || norm(w.de).includes(s)).slice(0, 30) : [];
+      $('#phres').innerHTML = s ? (hits.map(w => `<div><b>${esc(w.en)}</b> – ${esc(w.de)} <small>${w.u}</small></div>`).join('') || '<div><small>Nothing found.</small></div>') : '<div><small>Type a word, e.g. “Gerät” or “steal”.</small></div>'; };
+    q.oninput = show; show(); setTimeout(() => q.focus(), 60);
+    q.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape' || e.key === 'ArrowDown') { e.preventDefault(); $('#phb').focus(); } };
+  }
+}
+function flashcards(deck) {
+  let cards = shuffle(DECKS[deck].cards()), known = 0, flipped = false;
+  const total = cards.length;
+  const render = () => {
+    if (!cards.length) { const P = panel(`<div class="phonebig"><div class="pbar"><span>${DECKS[deck].t}</span></div><div class="board"><div class="bt">🎉 All ${total} cards done!</div></div><button class="btn" id="fcb">◀ Back to phone</button></div>`); $('#fcb').onclick = () => openPhone('cards'); return; }
+    const c = cards[0];
+    const P = panel(`<div class="phonebig"><div class="pbar"><span>${DECKS[deck].t}</span><span>✔ ${known}/${total}</span></div>
+      <div class="fcard ${flipped ? 'flip' : ''}"><div class="fs">${flipped ? '🇬🇧 English' : '🇩🇪 Deutsch'}</div><div class="fw">${esc(flipped ? c.b : c.f)}</div>${flipped ? `<div class="fs">${esc(c.f)}</div>` : ''}</div>
+      <div class="opts">${flipped ? '<button class="btn" id="fck">✔ I knew it</button><button class="btn alt" id="fca">✘ Again</button>' : '<button class="btn" id="fcf">🔄 Turn over</button>'}<button class="btn alt" id="fcb">◀ Stop</button></div></div>`);
+    const f = $('#fcf'); if (f) f.onclick = () => { flipped = true; render(); };
+    const k = $('#fck'); if (k) k.onclick = () => { cards.shift(); known++; flipped = false; render(); };
+    const a = $('#fca'); if (a) a.onclick = () => { const x = cards.shift(); cards.splice(Math.min(cards.length, 3 + Math.floor(Math.random() * 3)), 0, x); flipped = false; render(); };
+    $('#fcb').onclick = () => openPhone('cards');
+    setTimeout(() => ($('#fcf') || $('#fck')).focus(), 40);
+  };
+  render();
+}
+function practiseMistakes(items) {
+  let i = 0, right = 0; const list = shuffle(items).slice(0, 10);
+  const next = () => { if (i >= list.length) return board('❌ Mistakes', `${right}/${list.length} right now! Mistakes you solved are deleted from your list.`, () => openPhone('errors'));
+    ask(list[i++], {title: `🔁 My mistakes (${i}/${list.length})`, onResult: ok => { if (ok) right++; scheduleSave(); next(); }}); };
+  next();
+}
+const PUSHES = [
+  {app: 'Chat', i: '💬', from: 'Lea', text: 'If you answer my question, I’ll send you CHF 2! 🤑', bonus: 2},
+  {app: 'Chat', i: '💬', from: 'Noah', text: 'Quick! One question – right answer = CHF 3 💸', bonus: 3},
+  {app: 'Photos', i: '📸', from: 'mia.xmas', text: 'posted a new story: “Christmas shopping 🎄 If I had more money, I would buy everything!” – answer the quiz in her story for CHF 2!', bonus: 2},
+  {app: 'Call', i: '📞', from: 'Mum', text: 'is calling …', call: true},
+  {app: 'Chat', i: '💬', from: 'Luca', text: 'I got 14/15 in Word Defense yesterday 😎 Bet you can’t beat me!', tip: true},
+  {app: 'Videos', i: '🎬', from: 'GameZone', text: 'Tank Battle tip: drive under a tank and shoot UP! Every right answer = CHF 2 🎮', tip: true},
+  {app: 'Chat', i: '💬', from: 'Dad', text: 'What were you doing when I called you? 😄 Answer me and I’ll pay you CHF 2!', bonus: 2}
+];
+let pushT = 0, pushIdx = 0, pushOn = false;
+function pushTick() {
+  if (!S || busy || pushOn || S.mute || USER.role === 'teacher') return;
+  if (!$('#login').classList.contains('hidden')) return;
+  pushT += 1;
+  if (pushT < (S.pushes ? 75 : 25)) return;   // first one after 25 s, then every 75 s of play
+  pushT = 0; S.pushes = (S.pushes || 0) + 1;
+  showPush(PUSHES[pushIdx++ % PUSHES.length]);
+}
+setInterval(pushTick, 1000);
+function showPush(m) {
+  pushOn = true; busy = true;
+  S.msgs = (S.msgs || []).concat([{i: m.i, from: m.from, text: m.text}]).slice(-20);
+  let el = $('#push'); if (!el) { el = document.createElement('div'); el.id = 'push'; $('#dlg').parentNode.appendChild(el); }
+  el.className = 'show';
+  el.innerHTML = `<div class="pa">${m.i} ${esc(m.app)} · now</div><div><b>${esc(m.from)}</b> ${esc(m.text)}</div>
+    <div class="opts"><button class="btn" id="pOpen">${m.call ? '📞 Answer' : '👆 Open'}</button><button class="btn alt" id="pAway">${m.call ? 'Decline' : 'Swipe away ➜'}</button></div>`;
+  const close = (swipe, then) => { el.className = swipe ? 'swipe' : ''; setTimeout(() => { el.className = 'hidden'; pushOn = false; busy = false; phoneUI(); then && then(); }, swipe ? 350 : 10); };
+  $('#pOpen').focus();
+  $('#pAway').onclick = () => close(true);
+  $('#pOpen').onclick = () => close(false, () => {
+    S.msgs[S.msgs.length - 1].read = 1;
+    if (m.call) return say('📞 Mum', ['Hi darling! How is the Christmas shopping going?', 'Here’s what you should do now: ' + goals()[0], 'Love you! Bye! 💛']);
+    if (m.bonus) return ask(draw(LV(S.level).npcs.filter(n => !n.boss).flatMap(n => n.pools)), {title: `${m.i} ${m.from} – bonus CHF ${m.bonus}`, onResult: ok => { if (ok) gain(m.bonus); scheduleSave(); phoneUI(); }});
+    say(`${m.i} ${m.from}`, [m.text, 'Next for you: ' + goals()[0]]);
+  });
 }
 function menu() {
   if (busy || !S) return;
@@ -1054,7 +1327,7 @@ function lookEditor(done) {
   render();
 }
 function howTo() {
-  say('How to play', R.controls.concat(['Talk to people and answer their questions. 3 right in a row = CHF 15.', 'Buy the presents in the gift shops.',
+  say('How to play', R.controls.concat(['Talk to people and answer their questions. 3 right in a row = CHF 3 + CHF 5 bonus.', 'Buy the presents in the gift shops.',
     'In every centre: solve quests, pass TANK BATTLE (6/8) and WORD DEFENSE (12/15) in the gaming zone – then beat the boss to travel on.', 'When you have all 5 presents, go to the checkout in the Mall of Switzerland!',
     'Press M for the menu (shopping list, scores, your look).']));
 }
@@ -1076,13 +1349,13 @@ function wordDefense(opts) {
     <div class="mgbot"><input id="wdIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the English word … (Enter)"><span id="wdHint">${esc(opts.title)}</span></div>`;
   const cv = $('#wdc'), g = cv.getContext('2d'), W = 640, H = 420, cxm = W / 2, cym = H / 2;
   const items = shuffle(wdItems(opts.pools || opts.pool)); let qi = 0;
-  const total = 15; let spawned = 0, done = 0, score = 0, lives = 5, active = [], t0 = performance.now(), lastSpawn = -9999, over = false, fx = [];
+  const total = 15; const LIVES = 8; let spawned = 0, done = 0, score = 0, lives = LIVES, active = [], t0 = performance.now(), lastSpawn = -9999, over = false, fx = [], lastT = 0;
   const inp = $('#wdIn'); inp.focus();
-  const info = () => { $('#wdInfo').textContent = `${done}/${total} · ⭐ ${score}`; $('#wdLives').textContent = '♥'.repeat(lives) + '♡'.repeat(5 - lives); };
+  const info = () => { $('#wdInfo').textContent = `${done}/${total} · ⭐ ${score}`; $('#wdLives').textContent = '♥'.repeat(lives) + '♡'.repeat(LIVES - lives); };
   info();
   const spawn = () => {
     const it = items[qi++ % items.length], ang = Math.random() * Math.PI * 2, r = 380;
-    active.push({it, x: cxm + Math.cos(ang) * r, y: cym + Math.sin(ang) * r * .7, sp: 0.018 + spawned * 0.0016}); spawned++;
+    active.push({it, x: cxm + Math.cos(ang) * r, y: cym + Math.sin(ang) * r * .7, sp: 22 + spawned * 2.5}); spawned++;   // pixels per second: slow start, faster with every word
   };
   inp.addEventListener('keydown', e => {
     e.stopPropagation();
@@ -1095,8 +1368,8 @@ function wordDefense(opts) {
   });
   const loop = now => {
     if (over) return;
-    const el = now - t0;
-    if (spawned < total && now - lastSpawn > Math.max(1600, 3600 - spawned * 140)) { spawn(); lastSpawn = now; }
+    const el = now - t0, dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+    if (spawned < total && (now - lastSpawn > Math.max(2600, 6500 - spawned * 300) || !active.length && now - lastSpawn > 900)) { spawn(); lastSpawn = now; }
     g.fillStyle = THEME.bg; g.fillRect(0, 0, W, H);
     for (let r = 40; r < 400; r += 40) { g.strokeStyle = THEME.wall; g.beginPath(); g.ellipse(cxm, cym, r, r * .7, 0, 0, Math.PI * 2); g.stroke(); }
     const pulse = 1 + Math.sin(el / 300) * .05;
@@ -1105,7 +1378,7 @@ function wordDefense(opts) {
     g.fillStyle = THEME.acc; g.beginPath(); g.arc(cxm, cym, 6, 0, 7); g.fill();
     active.forEach(a => {
       const dx = cxm - a.x, dy = cym - a.y, d = Math.hypot(dx, dy);
-      a.x += dx / d * a.sp * 16; a.y += dy / d * a.sp * 16;
+      a.x += dx / d * a.sp * dt; a.y += dy / d * a.sp * dt;
       if (d < 40) { a.dead = true; lives--; done++; fx.push({x: a.x, y: a.y, t: 0, ok: false}); logAnswer(a.it.src, false, '(too slow)', 'WD:'); info(); }
       g.font = `bold 15px ${THEME.font}`; const tw = g.measureText(a.it.p).width + 16;
       g.fillStyle = THEME.wall; g.strokeStyle = THEME.acc; g.lineWidth = 1.5;
@@ -1119,14 +1392,14 @@ function wordDefense(opts) {
     requestAnimationFrame(loop);
   };
   const end = () => {
-    over = true; const earned = score + (score >= 12 ? 5 : 0);
+    over = true; const earned = score + (score >= 12 ? 3 : 0);
     S.best.wd = Math.max(S.best.wd, score); gain(earned); scheduleSave(true);
     const passTxt = score >= PASS.wd ? '✅ Passed!' : `Need ${PASS.wd} for the boss.`;
     g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H); g.fillStyle = THEME.fg; g.textAlign = 'center'; g.font = `bold 28px ${THEME.font}`;
     g.fillText(lives > 0 ? 'WELL DONE! 🎉' : 'GAME OVER', cxm, cym - 30); g.font = `18px ${THEME.font}`;
     g.fillText(`${score}/15 words right · +CHF ${earned} · ${passTxt}`, cxm, cym + 10);
     $('.mgbot').innerHTML = '<button class="btn" id="wdx">OK ▶</button>'; $('#wdx').focus();
-    $('#wdx').onclick = () => { M.classList.add('hidden'); M.innerHTML = ''; busy = false; opts.onEnd(earned); };
+    $('#wdx').onclick = () => { M.classList.add('hidden'); M.innerHTML = ''; busy = false; opts.onEnd(score); };
   };
   requestAnimationFrame(loop);
 }
@@ -1185,7 +1458,7 @@ function tankBattle(opts) {
       const hit = enemies.find(e => Math.abs(e.x - b.x) < 14 && Math.abs(e.y - b.y) < 14);
       if (hit) { b.dead = true; const ok = hit.label === cur.c; fx.push({x: hit.x, y: hit.y, t: 0, c: ok ? THEME.ok : THEME.no});
         logAnswer(cur.src, ok, hit.label, 'TB:');
-        if (ok) { right++; gain(5); qn++; info(); setTimeout(setup, 500); enemies = []; }
+        if (ok) { right++; gain(2); qn++; info(); setTimeout(setup, 500); enemies = []; }
         else { lives--; enemies = enemies.filter(e => e !== hit); info(); if (lives <= 0) return finish(); }
       }
     });
@@ -1207,7 +1480,7 @@ function tankBattle(opts) {
     S.best.tank = Math.max(S.best.tank, right); scheduleSave(true);
     g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = THEME.fg; g.textAlign = 'center'; g.font = `bold 26px ${THEME.font}`;
     g.fillText(lives > 0 ? 'MISSION COMPLETE!' : 'GAME OVER', cv.width / 2, cv.height / 2 - 20); g.font = `17px ${THEME.font}`;
-    g.fillText(`${right}/8 right · +CHF ${right * 5} · ${right >= PASS.tank ? 'Passed! ✅' : 'Need ' + PASS.tank + ' for the boss'}`, cv.width / 2, cv.height / 2 + 15);
+    g.fillText(`${right}/8 right · +CHF ${right * 2} · ${right >= PASS.tank ? 'Passed! ✅' : 'Need ' + PASS.tank + ' for the boss'}`, cv.width / 2, cv.height / 2 + 15);
     $('.mgbot').innerHTML = '<button class="btn" id="tbe">Back ▶</button>'; $('#tbe').focus();
     $('#tbe').onclick = () => { M.classList.add('hidden'); M.innerHTML = ''; busy = false; opts.onEnd(right); };
   }
@@ -1229,10 +1502,14 @@ function start(u, state, flags) {
   USER = u; S = Object.assign(fresh(), state || {}); FLAGS = flags || {};
   ['quests', 'unlocked', 'gifts', 'stats', 'wrong', 'pos', 'seenUnlock', 'passed', 'bosses'].forEach(k => S[k] = S[k] || {});
   if (FLAGS.finale) LEVELS.forEach(l => S.unlocked[l.id] = 1);
-  S.best = Object.assign({wd: 0, tank: 0}, S.best || {}); S.look = Object.assign(fresh().look, S.look || {});
+  S.bag = S.bag || []; S.best = Object.assign({wd: 0, tank: 0}, S.best || {}); S.look = Object.assign(fresh().look, S.look || {});
   $('#login').classList.add('hidden'); $('#lgMode').classList.add('hidden');
   R.start(); R.setLevel(S.level); hud();
-  if (!S.intro) { S.intro = true; scheduleSave(); lookEditor(() => say('', ['It’s Saturday, 19 December. Christmas is coming …', 'Talk to Mum – she is waiting for you outside!'].concat(R.controls.slice(0, 1)))); }
+  if (!S.intro) { S.intro = true; scheduleSave(); lookEditor(() => say('', ['It’s Saturday, 19 December. Christmas is coming … and you haven’t got a single present yet! 😱',
+    'YOUR MISSION: buy 5 Christmas presents. You need money – so help people with their English and they will pay you.',
+    'Your trip: Rothenburg ➜ 🚗 Kino Center Maxx (Emmenbrücke) ➜ 🚌 Emmen Center ➜ 🚆 Mall of Switzerland (Ebikon).',
+    'In every centre: solve quests, play TANK BATTLE and WORD DEFENSE in the gaming zone, then beat the boss ⚔ to travel on.',
+    'Your PHONE 📱 (top right) always tells you what to do next. Press P to open it. Watch out for messages – some pay you money!'].concat(R.controls, ['M opens the menu (shopping list, scores, your look).', 'Let’s go! Talk to Mum – she is waiting for you outside.']), () => giveBag('backpack'))); }
 }
 async function submitLogin(e) {
   e.preventDefault();
@@ -1292,9 +1569,36 @@ async function teacher() {
   draw_();
 }
 
-/* ---------- global keys (dialogs, menu) ---------- */
+/* ---------- global keys (dialogs, menu, arrow-key navigation) ---------- */
+function modalBox() {
+  const rw = $('#reward'); if (rw && rw.className === 'on') return rw;
+  const pu = $('#push'); if (pu && pu.classList.contains('show')) return pu;
+  const p = $('#panel'); if (!p.classList.contains('hidden')) return p;
+  return null;
+}
 document.addEventListener('keydown', e => {
-  if (!S || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (!S) return;
+  const box = modalBox(), ae = document.activeElement;
+  if (box && !['INPUT', 'TEXTAREA'].includes(ae.tagName)) {
+    const btns = [...box.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent !== null);
+    const i = btns.indexOf(ae);
+    if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!btns.length) return;
+      const d = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1;
+      btns[i < 0 ? 0 : (i + d + btns.length) % btns.length].focus(); return;
+    }
+    if ([' ', 'Enter', 'e', 'E'].includes(e.key)) {
+      e.stopImmediatePropagation();
+      if (i < 0) { e.preventDefault(); btns[0] && btns[0].click(); }
+      else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); ae.click(); }
+      return;
+    }
+    if (e.key === 'Escape') { const x = box.querySelector('#phb,#fcb,#pAway,#tx,#sx,#mx,#phx,#bok,#fx,#lx'); if (x) { e.preventDefault(); x.click(); } return; }
+    return;
+  }
+  if (['INPUT', 'TEXTAREA'].includes(ae.tagName)) return;
+  if (!busy && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); openPhone(); return; }
   if (dlgQueue && [' ', 'Enter', 'e', 'E'].includes(e.key)) { e.preventDefault(); nextLine(); return; }
   if (!busy && (e.key === 'm' || e.key === 'M')) menu();
 });
@@ -1370,7 +1674,15 @@ const R = (() => {
     box(.46, .14, .44, hair, 0, 2.05, -.01); box(.46, .3, .1, hair, 0, 1.92, -.2);
     box(.07, .07, .02, '#222', -.1, 1.84, .21); box(.07, .07, .02, '#222', .1, 1.84, .21);
     if (extra === 'santa') { box(.48, .2, .46, '#c62828', 0, 2.15, 0); box(.2, .2, .2, '#fff', .18, 2.32, -.1); box(.4, .2, .06, '#fff', 0, 1.62, .22); }
-    if (extra === 'hp') { box(.5, .06, .1, '#212121', 0, 2.1, 0); box(.08, .18, .16, '#212121', -.25, 1.85, 0); box(.08, .18, .16, '#212121', .25, 1.85, 0); }
+    if (extra && String(extra).startsWith('hp')) {
+      const gear = +String(extra).slice(2) || 0, rew = (S.bag || []).length;
+      box(.52, .62, .24, '#c62828', 0, 1.2, -.31); box(.54, .2, .27, '#8e1b1b', 0, 1.45, -.31); box(.2, .14, .04, '#ffd54f', 0, 1.1, -.44);   // backpack
+      if (rew > 0) box(.12, .2, .12, '#ffd54f', -.12, 1.6, -.31); if (rew > 1) box(.12, .16, .12, '#8d6e63', .12, 1.58, -.31); if (rew > 2) box(.14, .14, .14, '#fff59d', 0, 1.66, -.31);
+      const bag = (arm, c, side) => { const b = new THREE.Mesh(new THREE.BoxGeometry(.3, .34, .14), mat(c)); b.position.set(side * .08, -.5, 0); arm.add(b);
+        const h = new THREE.Mesh(new THREE.BoxGeometry(.2, .1, .03), mat('#212121')); h.position.set(side * .08, -.3, 0); arm.add(h); };
+      if (gear > 0) bag(armR, '#ffd54f', 1); if (gear > 2) bag(armL, '#2e7d32', -1); if (gear > 4) { const b = new THREE.Mesh(new THREE.BoxGeometry(.26, .3, .14), mat('#e91e63')); b.position.set(.1, -.48, .14); armR.add(b); }
+    }
+    if (extra && String(extra).startsWith('hp')) { box(.5, .06, .1, '#212121', 0, 2.1, 0); box(.08, .18, .16, '#212121', -.25, 1.85, 0); box(.08, .18, .16, '#212121', .25, 1.85, 0); }
     gp.userData = {legL, legR, armL, armR};
     return gp;
   }
@@ -1436,14 +1748,14 @@ const R = (() => {
       snow = new THREE.Points(gsn, new THREE.PointsMaterial({color: 0xffffff, size: .12})); scene.add(snow);
     }
     if (player) scene.remove(player);
-    player = person([S.look.shirt, '#263238', S.look.skin, S.look.hair], 'hp'); scene.add(player);
+    player = person([S.look.shirt, '#263238', S.look.skin, S.look.hair], 'hp' + Object.keys(S.gifts).length); scene.add(player);
     const p = (S.pos3 || {})[id];
     if (p) { player.position.set(p[0], 0, p[1]); player.rotation.y = p[2]; }
     else { player.position.set(L.spawn[0] * U + U / 2, 0, L.spawn[1] * U + U / 2); player.rotation.y = Math.PI; }
     camPos = null;
   }
   function updateLook() { if (!player || !L) return; const pos = player.position.clone(), rot = player.rotation.y; scene.remove(player);
-    player = person([S.look.shirt, '#263238', S.look.skin, S.look.hair], 'hp'); player.position.copy(pos); player.rotation.y = rot; scene.add(player); }
+    player = person([S.look.shirt, '#263238', S.look.skin, S.look.hair], 'hp' + Object.keys(S.gifts).length); player.position.copy(pos); player.rotation.y = rot; scene.add(player); }
 
   /* ---- movement & collision ---- */
   const keys = {};
@@ -1462,7 +1774,7 @@ const R = (() => {
     objs3.forEach(o => test(o.x, o.z, {type: 'object', obj: o.o}));
     return best;
   }
-  let camPos = null, last = 0, saveT2 = 0;
+  let camPos = null, last = 0, saveT2 = 0, pitch = 0;
   function frame(t) {
     requestAnimationFrame(frame);
     if (!L || !player) return;
@@ -1472,6 +1784,8 @@ const R = (() => {
       const turn = (keys.arrowleft || keys.a ? 1 : 0) - (keys.arrowright || keys.d ? 1 : 0);
       const fwd = (keys.arrowup || keys.w ? 1 : 0) - (keys.arrowdown || keys.s ? 1 : 0);
       player.rotation.y += turn * 2.6 * dt;
+      const tilt = (keys.r || keys.pageup ? 1 : 0) - (keys.f || keys.pagedown ? 1 : 0);
+      pitch = Math.max(-1, Math.min(1, pitch + tilt * 1.4 * dt));
       if (fwd) {
         const sp = 5.2 * dt * fwd, nx = player.position.x + Math.sin(player.rotation.y) * sp, nz = player.position.z + Math.cos(player.rotation.y) * sp;
         if (free(nx, player.position.z)) player.position.x = nx;
@@ -1483,10 +1797,11 @@ const R = (() => {
     animate(player, t / 1000, moving);
     npcs3.forEach(o => { o.mark.visible = o.n.boss ? !S.bosses[L.id] : !S.quests[o.n.id]; o.mark.position.y = 3.05 + Math.sin(t / 300) * .08;
       const dx = player.position.x - o.p.position.x, dz = player.position.z - o.p.position.z; if (Math.hypot(dx, dz) < 5) o.p.rotation.y = Math.atan2(dx, dz); });
-    const back = new THREE.Vector3(-Math.sin(player.rotation.y) * 5.8, 5.2, -Math.cos(player.rotation.y) * 5.8);
+    const up = Math.max(0, pitch), down = Math.max(0, -pitch), dist = 5.8 - up * 1.6;
+    const back = new THREE.Vector3(-Math.sin(player.rotation.y) * dist, 5.2 - up * 3.6 + down * 6, -Math.cos(player.rotation.y) * dist);
     const want = player.position.clone().add(back);
     camPos = camPos ? camPos.lerp(want, .08) : want;
-    camera.position.copy(camPos); camera.lookAt(player.position.x, 1.4, player.position.z);
+    camera.position.copy(camPos); camera.lookAt(player.position.x + Math.sin(player.rotation.y) * up * 4, 1.4 + up * 6, player.position.z + Math.cos(player.rotation.y) * up * 4);
     bigs.forEach(b => b.visible = camPos.z > b.position.z + 3.5);
     occ.forEach(o => { const dx = o.position.x - camPos.x, dz = o.position.z - camPos.z; const near = Math.hypot(dx, dz) < 2.6;
       // also hide things between camera and player
@@ -1501,10 +1816,16 @@ const R = (() => {
     if (e.defaultPrevented) return;
     if (!S || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
     const k = e.key.toLowerCase();
-    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { e.preventDefault(); if (!busy) keys[k] = true; }
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', 'r', 'f', 'pageup', 'pagedown'].includes(k)) { e.preventDefault(); if (!busy) keys[k] = true; }
+    if (!busy && k === 'v') pitch = 0;
     if (!busy && !dlgQueue && (k === 'e' || k === ' ' || k === 'enter')) { e.preventDefault(); const n = nearest(); if (n) { Object.keys(keys).forEach(x => keys[x] = false); interact(n); } }
   });
   document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+  // mouse / touch drag on the 3D view: left-right = turn, up-down = look up/down
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { if (!busy) { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
+  canvas.addEventListener('pointermove', e => { if (!drag || busy || !player) return; player.rotation.y -= (e.clientX - drag[0]) * .006; pitch = Math.max(-1, Math.min(1, pitch + (drag[1] - e.clientY) * .006)); drag = [e.clientX, e.clientY]; });
+  ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => drag = null));
   document.querySelectorAll('[data-k]').forEach(b => {
     const k = b.dataset.k, map = {up: 'w', down: 's', left: 'a', right: 'd'};
     b.addEventListener('pointerdown', e => { e.preventDefault(); if (!S) return; if (dlgQueue) return nextLine(); if (busy) return;
@@ -1512,7 +1833,7 @@ const R = (() => {
     ['pointerup', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => { if (map[k]) keys[map[k]] = false; }));
   });
   return {
-    controls: ['Walk with W/S (or ↑/↓). Turn with A/D (or ←/→). Talk with E or SPACE.'],
+    controls: ['Walk with ↑/↓ (or W/S). Turn with ←/→ (or A/D). Talk with SPACE, ENTER or E.', 'Look up with R, look down with F, back to normal with V. (Or drag the picture with the mouse.)', 'In menus and questions: choose with the ARROW KEYS, confirm with ENTER.'],
     start() { if (!started) { started = true; resize(); requestAnimationFrame(frame); } },
     setLevel, updateLook
   };
