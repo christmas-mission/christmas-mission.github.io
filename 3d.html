@@ -854,7 +854,8 @@ function reqs(id) { const b = LV(id).boss; return [
   {t: 'Quests solved', have: levelQuests(id), need: b.quests},
   {t: 'Tank Battle (gaming zone)', have: passed(id, 'tank'), need: PASS.tank, of: 8},
   {t: 'Word Defense (gaming zone)', have: passed(id, 'wd'), need: PASS.wd, of: 15}]; }
-const reqOk = id => FLAGS.finale && id === 'mall' || reqs(id).every(r => r.have >= r.need);
+let FREE = false;   // test login: travel freely, no requirements
+const reqOk = id => FREE || FLAGS.finale && id === 'mall' || reqs(id).every(r => r.have >= r.need);
 const levelIndex = id => LEVELS.findIndex(l => l.id === id);
 function checkUnlock() {
   const l = LV(S.level), i = levelIndex(S.level), next = LEVELS[i + 1];
@@ -977,7 +978,8 @@ function questRun(n) {
 }
 function travelMenu() {
   const here = S.level, opts = [];
-  ROUTES.forEach(([a, b, v]) => { if (a === here) opts.push({to: b, v, fwd: true}); if (b === here) opts.push({to: a, v: v === 'car' ? 'car' : v, fwd: false}); });
+  if (FREE) LEVELS.forEach(l => { if (l.id !== here) { const r = ROUTES.find(x => x[1] === l.id) || ROUTES[0]; opts.push({to: l.id, v: r[2], fwd: levelIndex(l.id) > levelIndex(here)}); } });
+  else ROUTES.forEach(([a, b, v]) => { if (a === here) opts.push({to: b, v, fwd: true}); if (b === here) opts.push({to: a, v: v === 'car' ? 'car' : v, fwd: false}); });
   const icon = v => ({car: '🚗', bus: '🚌', train: '🚆'}[v]);
   const lockMsg = here === 'home' ? `Help Mum and Luca first (${levelQuests(here)}/2 ★).` : `Beat the ${(LV(here).npcs.find(n => n.boss) || {}).name || 'boss'} first!`;
   const P = panel(`<div class="qt">${here === 'home' ? '🚗 Mum’s car' : '🚌 🚆 Travel'}</div><div>Where do you want to go?</div>
@@ -1079,7 +1081,7 @@ function checkout() {
   if (S.finished) return say('Cashier', ['Merry Christmas! You already have everything. 🎄']);
   const n = Object.keys(S.gifts).length;
   if (!FLAGS.finale && !reqOk('mall')) return bossTalk({name: 'Cashier', boss: true});
-  if (n < 5 && !FLAGS.finale) return say('Cashier', [`You have ${n}/5 presents. Come back when your shopping list is complete!`, 'Missing: ' + Object.keys(GIFTS).filter(g => !S.gifts[g]).map(g => GIFTS[g].name).join(', ') + '.']);
+  if (n < 5 && !FLAGS.finale && !FREE) return say('Cashier', [`You have ${n}/5 presents. Come back when your shopping list is complete!`, 'Missing: ' + Object.keys(GIFTS).filter(g => !S.gifts[g]).map(g => GIFTS[g].name).join(', ') + '.']);
   say('Cashier', ['Wow, it’s SO busy today! The queue is very long …', 'To get through the Christmas chaos, answer 8 mixed questions. At least 6 must be right!'], () => {
     const pools = Object.keys(POOLS); let i = 0, right = 0;
     const next = () => { if (i >= 8) return end(); i++; ask(draw(pools), {title: `🎄 Christmas queue (${i}/8)`, sub: `<div class="bar"><i style="width:${i / 8 * 100}%"></i></div>`, onResult: ok => { if (ok) right++; next(); }}); };
@@ -1195,14 +1197,15 @@ function openPhone(app) {
   if (!S) return;
   if (busy && !$('#panel').querySelector('.phonebig')) return;
   (S.msgs || []).forEach(m => m.read = 1); phoneUI();
-  const muteOk = !!S.bosses.maxx || S.level === 'mall';
+  const muteOk = FREE || !!S.bosses.maxx || S.level === 'mall';
   const head = t => `<div class="pbar"><span>${t}</span><span>${S.mute ? '🔕 ' : ''}${new Date().toTimeString().slice(0, 5)}</span></div>`;
   const back = `<button class="btn alt" id="phb">◀ Home</button>`;
   const wrong = Object.entries(S.wrong || {}).filter(([id]) => ALL_ITEMS[id]).sort((a, b) => b[1].t - a[1].t);
   let html = '';
   if (!app) {
     const apps = [['todo', '✅', 'To do'], ['cards', '📇', 'Flashcards'], ['dict', '🔎', 'Dictionary'], ['errors', '❌', `Mistakes (${wrong.length})`],
-      ['theory', '📄', 'Theory'], ['msgs', '💬', 'Messages'], ['bag', '🎒', 'Backpack'], ['mute', S.mute ? '🔕' : '🔔', muteOk ? (S.mute ? 'Muted' : 'Sound on') : 'Mute 🔒']];
+      ['theory', '📄', 'Theory'], ['msgs', '💬', 'Messages'], ['bag', '🎒', 'Backpack'], ['mute', S.mute ? '🔕' : '🔔', muteOk ? (S.mute ? 'Muted' : 'Sound on') : 'Mute 🔒']]
+      .concat(USER.role === 'guest' ? [['free', '🧪', FREE ? 'Test: free ✔' : 'Test: normal']] : []);
     html = head('📱 My phone') + `<div class="apps">${apps.map(([id, i, t]) => `<button class="app" data-app="${id}" ${id === 'mute' && !muteOk ? 'disabled' : ''}><span>${i}</span>${esc(t)}</button>`).join('')}</div>
       <div class="list"><b>Next:</b> ${esc(goals()[0])}</div><button class="btn" id="phx">Close phone ▶</button>`;
   } else if (app === 'todo') {
@@ -1227,6 +1230,7 @@ function openPhone(app) {
   const P = panel(`<div class="phonebig">${html}</div>`);
   P.querySelectorAll('[data-app]').forEach(b => b.onclick = () => {
     if (b.dataset.app === 'mute') { S.mute = !S.mute; scheduleSave(); return openPhone(); }
+    if (b.dataset.app === 'free') { FREE = !FREE; if (FREE) LEVELS.forEach(l => S.unlocked[l.id] = 1); hud(); return openPhone(); }
     openPhone(b.dataset.app); });
   const x = $('#phx'); if (x) x.onclick = () => { closePanel(); phoneUI(); };
   const bk = $('#phb'); if (bk) bk.onclick = () => openPhone();
@@ -1502,7 +1506,9 @@ function setMode(t) {
 function start(u, state, flags) {
   USER = u; S = Object.assign(fresh(), state || {}); FLAGS = flags || {};
   ['quests', 'unlocked', 'gifts', 'stats', 'wrong', 'pos', 'seenUnlock', 'passed', 'bosses'].forEach(k => S[k] = S[k] || {});
-  if (FLAGS.finale) LEVELS.forEach(l => S.unlocked[l.id] = 1);
+  FREE = USER.role === 'guest';
+  if (FLAGS.finale || FREE) LEVELS.forEach(l => S.unlocked[l.id] = 1);
+  if (FREE) S.money = 200;
   S.bag = S.bag || []; S.best = Object.assign({wd: 0, tank: 0}, S.best || {}); S.look = Object.assign(fresh().look, S.look || {});
   $('#login').classList.add('hidden'); $('#lgMode').classList.add('hidden');
   R.start(); R.setLevel(S.level); hud();
