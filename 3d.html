@@ -59,6 +59,8 @@ table.st{border-collapse:collapse;font-size:.8rem;margin:6px 0}table.st td{paddi
 #teacher table{border-collapse:collapse;font-size:.8rem}#teacher th,#teacher td{border:1px solid #ccc;padding:4px 6px;white-space:nowrap;text-align:left}#teacher th{background:#eee;position:sticky;top:0}
 #teacher .tscroll{max-height:70vh;overflow:auto}
 .linkbtn{background:none;border:0;color:#aaa;text-decoration:underline;font-size:.8rem;cursor:pointer}
+
+.pwrow{display:flex;gap:4px}.pwrow input{flex:1;min-width:0}#lgEye{font:inherit;cursor:pointer;border-radius:4px;border:2px solid var(--acc);background:var(--inp);color:var(--boxfg);padding:0 8px}
 </style>
 </head><body>
 <div id="game">
@@ -70,7 +72,7 @@ table.st{border-collapse:collapse;font-size:.8rem;margin:6px 0}table.st td{paddi
   <div class="act"><button data-k="b">☰</button><button data-k="a">E</button></div>
   <div id="dlg" class="hidden"></div><div id="panel" class="hidden"></div><div id="mg" class="hidden"></div>
   <div id="login"><form id="lgForm" autocomplete="off"><h2 id="lgTitle">Christmas Shopping Mission</h2><div style="opacity:.75">Unit 5 + 6 · English · 3D</div>
-   <label>Login</label><input id="lgCode" autocapitalize="off" spellcheck="false"><label id="lgPwLabel">Password</label><input id="lgPw" type="password">
+   <label>Login</label><input id="lgCode" autocapitalize="off" spellcheck="false"><label id="lgPwLabel">Password</label><div class="pwrow"><input id="lgPw" type="password"><button type="button" id="lgEye" title="Passwort anzeigen">👁</button></div>
    <div id="lgMsg"></div><button class="btn" id="lgBtn">START ▶</button></form></div>
  </div>
 </div>
@@ -705,7 +707,9 @@ const API_URL = (window.API_URL || '').trim();
 const HAS_GAS = IN_GAS || !!API_URL;
 const gas = (fn, ...args) => IN_GAS
   ? new Promise((ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[fn](...args))
-  : fetch(API_URL, {method: 'POST', body: JSON.stringify({fn, args})}).then(r => r.json());
+  : fetch(API_URL, {method: 'POST', body: JSON.stringify({fn, args})}).then(r => r.text()).then(t => {
+      try { return JSON.parse(t); } catch (e) { throw new Error(/doPost|Skriptfunktion/i.test(t) ? 'Web-App hat noch alten Code (neue Version bereitstellen)' : /accounts\.google|Anmelden|Sign in/i.test(t) ? 'Web-App-Zugriff muss «Jeder» sein' : 'Antwort ist kein JSON'); }
+    });
 const APP = 'mall';
 const THEME = window.THEME || {bg: '#0e1726', fg: '#e8f0ff', acc: '#38d6f5', ok: '#2ecc71', no: '#ff6b6b', wall: '#2a3a5c', font: 'Arial'};
 
@@ -1234,9 +1238,9 @@ async function submitLogin(e) {
   e.preventDefault();
   const code = $('#lgCode').value.trim(), pw = $('#lgPw').value.trim();
   if (!code) return lgMsg(TMODE ? 'Bitte Login eingeben.' : 'Please enter your login.');
+  if (!TMODE && code.toLowerCase() === 'test' && pw === '6023') return start({role: 'guest', name: 'Test Player'}, null, {});
   if (!HAS_GAS) {
     if (TMODE) { TPW = 'demo'; return teacher(); }
-    if (code.toLowerCase() === 'test' && pw === '6023') return start({role: 'guest', name: 'Test Player'});
     return lgMsg('Preview: logins only work on the real page.');
   }
   $('#lgBtn').disabled = true; lgMsg(TMODE ? 'Verbinde …' : 'Connecting …');
@@ -1246,7 +1250,7 @@ async function submitLogin(e) {
     if (r.error) return lgMsg(r.error);
     if (r.role === 'teacher') { TPW = pw; return teacher(); }
     start(r.role === 'guest' ? {role: 'guest', name: 'Test Player'} : r, r.state, r.flags);
-  } catch (err) { lgMsg('Connection failed. Please try again.'); }
+  } catch (err) { console.error(err); lgMsg((TMODE ? 'Keine Verbindung zum Sheet: ' : 'Connection failed: ') + (err && err.message || err)); }
   finally { $('#lgBtn').disabled = false; }
 }
 
@@ -1298,6 +1302,7 @@ function bootUI() {
   $('#dlg').onclick = nextLine;
   $('#lgMode').onclick = () => setMode(!TMODE);
   $('#lgForm').onsubmit = submitLogin;
+  $('#lgEye').onclick = () => { const p = $('#lgPw'); p.type = p.type === 'password' ? 'text' : 'password'; p.focus(); };
   setMode(false);
 }
 
