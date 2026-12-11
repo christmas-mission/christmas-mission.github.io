@@ -1328,11 +1328,12 @@ function menu() {
 }
 function lookEditor(done) {
   const C = {shirt: ['#e67e22', '#c0392b', '#27ae60', '#2980b9', '#8e44ad', '#f1c40f', '#ecf0f1', '#2c3e50'], hair: ['#3b2314', '#111111', '#d4a017', '#a0522d', '#bbbbbb', '#e74c3c'], skin: ['#f1c7a5', '#e0ac69', '#c68642', '#8d5524']};
-  const render = () => {
-    const P = panel(`<div class="qt">👕 Your look</div>${Object.entries(C).map(([k, list]) => `<div>${{shirt: 'Hoodie', hair: 'Hair', skin: 'Skin'}[k]}</div>
+  const render = (keep) => {
+    const P = panel(`<div class="qt">👕 Your look</div><div class="small">Choose with the ARROW KEYS and ENTER.</div>${Object.entries(C).map(([k, list]) => `<div>${{shirt: 'Hoodie', hair: 'Hair', skin: 'Skin'}[k]}</div>
       <div class="opts">${list.map(c => `<button class="sw ${S.look[k] === c ? 'on' : ''}" data-k="${k}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`).join('')}
       <button class="btn" id="lx">Done ▶</button>`);
-    P.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.look[b.dataset.k] = b.dataset.c; R.updateLook && R.updateLook(); scheduleSave(); render(); });
+    P.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.look[b.dataset.k] = b.dataset.c; R.updateLook && R.updateLook(); scheduleSave(); render(b.dataset.k + b.dataset.c); });
+    const kb = keep && [...P.querySelectorAll('.sw')].find(b => b.dataset.k + b.dataset.c === keep); (kb || P.querySelector('.sw')).focus();
     $('#lx').onclick = () => { closePanel(); done && done(); };
   };
   render();
@@ -1596,8 +1597,14 @@ document.addEventListener('keydown', e => {
     if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) {
       e.preventDefault(); e.stopImmediatePropagation();
       if (!btns.length) return;
-      const d = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1;
-      btns[i < 0 ? 0 : (i + d + btns.length) % btns.length].focus(); return;
+      if (i < 0) { btns[0].focus(); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length].focus(); return; }
+      // up / down: jump to the closest button in the row above / below
+      const r0 = ae.getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2, dn = e.key === 'ArrowDown';
+      let best = null, bd = 1e9;
+      btns.forEach(b => { if (b === ae) return; const r = b.getBoundingClientRect(), y = r.top + r.height / 2, dy = dn ? y - cy : cy - y;
+        if (dy < 8) return; const d = dy * 3 + Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; best = b; } });
+      (best || btns[dn ? btns.length - 1 : 0]).focus(); return;
     }
     if ([' ', 'Enter', 'e', 'E'].includes(e.key)) {
       e.stopImmediatePropagation();
@@ -1617,6 +1624,8 @@ function bootUI() {
   $('#dlg').onclick = nextLine;
   $('#lgMode').onclick = () => setMode(!TMODE);
   $('#lgForm').onsubmit = submitLogin;
+  ['#lgCode', '#lgPw'].forEach((s, i, a) => $(s).addEventListener('keydown', e => { if (e.key === 'ArrowDown' && i === 0) { e.preventDefault(); $('#lgPw').focus(); } if (e.key === 'ArrowUp' && i === 1) { e.preventDefault(); $('#lgCode').focus(); } }));
+  setTimeout(() => $('#lgCode').focus(), 100);
   $('#lgEye').onclick = () => { const p = $('#lgPw'); p.type = p.type === 'password' ? 'text' : 'password'; p.focus(); };
   setMode(false);
 }
