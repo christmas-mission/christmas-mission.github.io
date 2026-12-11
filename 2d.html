@@ -1052,8 +1052,10 @@ function travelAnim(v, from, to, done) {
     if (k >= 1) return finish();
     requestAnimationFrame(loop);
   };
-  const finish = () => { if (over) return; over = true; M.classList.add('hidden'); M.innerHTML = ''; busy = false; done(); };
+  const finish = () => { if (over) return; over = true; document.removeEventListener('keydown', tvk, true); M.classList.add('hidden'); M.innerHTML = ''; busy = false; done(); };
   $('#tvskip').onclick = finish;
+  const tvk = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); finish(); } };
+  document.addEventListener('keydown', tvk, true);
   requestAnimationFrame(loop);
 }
 function bossTalk(n) {
@@ -1371,7 +1373,7 @@ function wdPool(pool) {
 function wordDefense(opts) {
   busy = true;
   const M = $('#mg'); M.classList.remove('hidden');
-  M.innerHTML = `<div class="mgtop"><span>📱 WORD DEFENSE</span><span id="wdInfo"></span><span id="wdLives"></span></div><canvas id="wdc" width="640" height="420"></canvas>
+  M.innerHTML = `<div class="mgtop"><span>📱 WORD DEFENSE</span><span id="wdInfo"></span><span id="wdLives"></span><button class="btn alt" id="wdq">✖ Stop (Esc)</button></div><canvas id="wdc" width="640" height="420"></canvas>
     <div class="mgbot"><input id="wdIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the English word … (Enter)"><span id="wdHint">${esc(opts.title)}</span></div>`;
   const cv = $('#wdc'), g = cv.getContext('2d'), W = 640, H = 420, cxm = W / 2, cym = H / 2;
   const items = shuffle(wdItems(opts.pools || opts.pool)); let qi = 0;
@@ -1387,6 +1389,7 @@ function wordDefense(opts) {
   };
   inp.addEventListener('keydown', e => {
     e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); return end(true); }
     if (e.key !== 'Enter') return;
     const v = inp.value.trim(); if (!v) return;
     let hit = active.filter(a => same(v, a.it.a)).sort((a, b) => Math.hypot(a.x - cxm, a.y - cym) - Math.hypot(b.x - cxm, b.y - cym))[0];
@@ -1419,16 +1422,17 @@ function wordDefense(opts) {
     if (lives <= 0 || (done >= total && !active.length)) return end();
     requestAnimationFrame(loop);
   };
-  const end = () => {
-    over = true; const earned = score + (score >= 12 ? 3 : 0);
+  const end = quit => {
+    if (over) return; over = true; const q = $('#wdq'); if (q) q.remove(); const earned = score + (score >= 12 ? 3 : 0);
     S.best.wd = Math.max(S.best.wd, score); gain(earned); scheduleSave(true);
     const passTxt = score >= PASS.wd ? '✅ Passed!' : `Need ${PASS.wd} for the boss.`;
     g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H); g.fillStyle = THEME.fg; g.textAlign = 'center'; g.font = `bold 28px ${THEME.font}`;
-    g.fillText(lives > 0 ? 'WELL DONE! 🎉' : 'GAME OVER', cxm, cym - 30); g.font = `18px ${THEME.font}`;
+    g.fillText(quit ? 'STOPPED' : lives > 0 ? 'WELL DONE! 🎉' : 'GAME OVER', cxm, cym - 30); g.font = `18px ${THEME.font}`;
     g.fillText(`${score}/15 words right · +CHF ${earned} · ${passTxt}`, cxm, cym + 10);
     $('.mgbot').innerHTML = '<button class="btn" id="wdx">OK ▶</button>'; $('#wdx').focus();
     $('#wdx').onclick = () => { M.classList.add('hidden'); M.innerHTML = ''; busy = false; opts.onEnd(score); };
   };
+  $('#wdq').onclick = () => end(true);
   requestAnimationFrame(loop);
 }
 
@@ -1439,12 +1443,12 @@ function tankBattle(opts) {
   busy = true;
   const M = $('#mg'); M.classList.remove('hidden');
   M.innerHTML = `<div class="mgtop"><span>🎮 TANK BATTLE</span><span id="tbInfo"></span><span id="tbLives"></span></div><div class="tq" id="tbQ"></div>
-    <canvas id="tbc" width="416" height="320"></canvas><div class="mgbot"><span>Arrow keys = drive · SPACE = shoot · Don’t touch the tanks – you lose a life!</span><button class="btn alt" id="tbx">Quit</button></div>`;
+    <canvas id="tbc" width="416" height="320"></canvas><div class="mgbot"><span>Arrow keys = drive · SPACE = shoot · Don’t touch the tanks – you lose a life!</span><button class="btn alt" id="tbx">✖ Stop (Esc)</button></div>`;
   const cv = $('#tbc'), g = cv.getContext('2d'), TS = 32, CW = 13, CH = 10;
   const qs = shuffle(mcItems(opts.pools)).slice(0, 8); let qn = 0, right = 0, lives = 3, over = false;
   let grid, player, enemies, bullets, fx, cur, lastT = 0, safe = 0, spawnSpots = [];
   const keys = {};
-  const kd = e => { const k = e.key; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(k)) { e.preventDefault(); e.stopPropagation(); } keys[k.toLowerCase()] = true; if (k === ' ') shoot(); };
+  const kd = e => { const k = e.key; if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); return finish(true); } if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(k)) { e.preventDefault(); e.stopPropagation(); } keys[k.toLowerCase()] = true; if (k === ' ') shoot(); };
   const ku = e => { keys[e.key.toLowerCase()] = false; };
   document.addEventListener('keydown', kd, true); document.addEventListener('keyup', ku, true);
   const info = () => { $('#tbInfo').textContent = `Question ${Math.min(qn + 1, qs.length)}/${qs.length} · ✔ ${right}`; $('#tbLives').textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives); };
@@ -1513,17 +1517,17 @@ function tankBattle(opts) {
     fx = fx.filter(f => f.t < 1);
     requestAnimationFrame(loop);
   }
-  function finish() {
+  function finish(quit) {
     if (over) return; over = true;
     document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku, true);
     S.best.tank = Math.max(S.best.tank, right); scheduleSave(true);
     g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = THEME.fg; g.textAlign = 'center'; g.font = `bold 26px ${THEME.font}`;
-    g.fillText(lives > 0 ? 'MISSION COMPLETE!' : 'GAME OVER', cv.width / 2, cv.height / 2 - 20); g.font = `17px ${THEME.font}`;
+    g.fillText(quit === true ? 'STOPPED' : lives > 0 ? 'MISSION COMPLETE!' : 'GAME OVER', cv.width / 2, cv.height / 2 - 20); g.font = `17px ${THEME.font}`;
     g.fillText(`${right}/8 right · +CHF ${right * 2} · ${right >= PASS.tank ? 'Passed! ✅' : 'Need ' + PASS.tank + ' for the boss'}`, cv.width / 2, cv.height / 2 + 15);
     $('.mgbot').innerHTML = '<button class="btn" id="tbe">Back ▶</button>'; $('#tbe').focus();
     $('#tbe').onclick = () => { M.classList.add('hidden'); M.innerHTML = ''; busy = false; opts.onEnd(right); };
   }
-  $('#tbx').onclick = finish;
+  $('#tbx').onclick = () => finish(true);
   fx = []; setup(); requestAnimationFrame(loop);
 }
 
