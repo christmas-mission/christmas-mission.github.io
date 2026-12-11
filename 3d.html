@@ -100,7 +100,7 @@ table.st{border-collapse:collapse;font-size:.8rem;margin:6px 0}table.st td{paddi
 </head><body>
 <div id="game">
  <div class="hud"><span class="lv" id="hLevel">–</span><span id="hQuests"></span><span id="hGifts"></span><span id="hMoney"></span><span class="sp"></span>
-  <span class="small">↑↓ walk · ←→ turn · SPACE talk · R/F look up/down · P phone · M menu</span><button class="linkbtn" id="lgMode">Lehrerbereich</button></div>
+  <span class="small">↑↓ walk · ←→ turn · SPACE talk · Q/E camera around · R/F up/down · X/Y zoom · V reset · P phone · M menu</span><button class="linkbtn" id="lgMode">Lehrerbereich</button></div>
  <div id="view">
   <canvas id="cv3"></canvas><div id="hint"></div>
   <div class="ctrl"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
@@ -1317,11 +1317,12 @@ function menu() {
 }
 function lookEditor(done) {
   const C = {shirt: ['#e67e22', '#c0392b', '#27ae60', '#2980b9', '#8e44ad', '#f1c40f', '#ecf0f1', '#2c3e50'], hair: ['#3b2314', '#111111', '#d4a017', '#a0522d', '#bbbbbb', '#e74c3c'], skin: ['#f1c7a5', '#e0ac69', '#c68642', '#8d5524']};
-  const render = () => {
-    const P = panel(`<div class="qt">👕 Your look</div>${Object.entries(C).map(([k, list]) => `<div>${{shirt: 'Hoodie', hair: 'Hair', skin: 'Skin'}[k]}</div>
+  const render = (keep) => {
+    const P = panel(`<div class="qt">👕 Your look</div><div class="small">Choose with the ARROW KEYS and ENTER.</div>${Object.entries(C).map(([k, list]) => `<div>${{shirt: 'Hoodie', hair: 'Hair', skin: 'Skin'}[k]}</div>
       <div class="opts">${list.map(c => `<button class="sw ${S.look[k] === c ? 'on' : ''}" data-k="${k}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`).join('')}
       <button class="btn" id="lx">Done ▶</button>`);
-    P.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.look[b.dataset.k] = b.dataset.c; R.updateLook && R.updateLook(); scheduleSave(); render(); });
+    P.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.look[b.dataset.k] = b.dataset.c; R.updateLook && R.updateLook(); scheduleSave(); render(b.dataset.k + b.dataset.c); });
+    const kb = keep && [...P.querySelectorAll('.sw')].find(b => b.dataset.k + b.dataset.c === keep); (kb || P.querySelector('.sw')).focus();
     $('#lx').onclick = () => { closePanel(); done && done(); };
   };
   render();
@@ -1585,8 +1586,14 @@ document.addEventListener('keydown', e => {
     if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) {
       e.preventDefault(); e.stopImmediatePropagation();
       if (!btns.length) return;
-      const d = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1;
-      btns[i < 0 ? 0 : (i + d + btns.length) % btns.length].focus(); return;
+      if (i < 0) { btns[0].focus(); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length].focus(); return; }
+      // up / down: jump to the closest button in the row above / below
+      const r0 = ae.getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2, dn = e.key === 'ArrowDown';
+      let best = null, bd = 1e9;
+      btns.forEach(b => { if (b === ae) return; const r = b.getBoundingClientRect(), y = r.top + r.height / 2, dy = dn ? y - cy : cy - y;
+        if (dy < 8) return; const d = dy * 3 + Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; best = b; } });
+      (best || btns[dn ? btns.length - 1 : 0]).focus(); return;
     }
     if ([' ', 'Enter', 'e', 'E'].includes(e.key)) {
       e.stopImmediatePropagation();
@@ -1606,6 +1613,8 @@ function bootUI() {
   $('#dlg').onclick = nextLine;
   $('#lgMode').onclick = () => setMode(!TMODE);
   $('#lgForm').onsubmit = submitLogin;
+  ['#lgCode', '#lgPw'].forEach((s, i, a) => $(s).addEventListener('keydown', e => { if (e.key === 'ArrowDown' && i === 0) { e.preventDefault(); $('#lgPw').focus(); } if (e.key === 'ArrowUp' && i === 1) { e.preventDefault(); $('#lgCode').focus(); } }));
+  setTimeout(() => $('#lgCode').focus(), 100);
   $('#lgEye').onclick = () => { const p = $('#lgPw'); p.type = p.type === 'password' ? 'text' : 'password'; p.focus(); };
   setMode(false);
 }
@@ -1774,7 +1783,7 @@ const R = (() => {
     objs3.forEach(o => test(o.x, o.z, {type: 'object', obj: o.o}));
     return best;
   }
-  let camPos = null, last = 0, saveT2 = 0, pitch = 0;
+  let camPos = null, last = 0, saveT2 = 0, pitch = 0, orbit = 0, zoom = 1;
   function frame(t) {
     requestAnimationFrame(frame);
     if (!L || !player) return;
@@ -1786,6 +1795,10 @@ const R = (() => {
       player.rotation.y += turn * 2.6 * dt;
       const tilt = (keys.r || keys.pageup ? 1 : 0) - (keys.f || keys.pagedown ? 1 : 0);
       pitch = Math.max(-1, Math.min(1, pitch + tilt * 1.4 * dt));
+      const spin = (keys.q ? 1 : 0) - (keys.e ? 1 : 0);
+      orbit += spin * 2.2 * dt;
+      const zm = (keys['+'] || keys.x ? 1 : 0) - (keys['-'] || keys.y || keys.z ? 1 : 0);
+      zoom = Math.max(.5, Math.min(1.8, zoom - zm * 1.2 * dt));
       if (fwd) {
         const sp = 5.2 * dt * fwd, nx = player.position.x + Math.sin(player.rotation.y) * sp, nz = player.position.z + Math.cos(player.rotation.y) * sp;
         if (free(nx, player.position.z)) player.position.x = nx;
@@ -1797,11 +1810,11 @@ const R = (() => {
     animate(player, t / 1000, moving);
     npcs3.forEach(o => { o.mark.visible = o.n.boss ? !S.bosses[L.id] : !S.quests[o.n.id]; o.mark.position.y = 3.05 + Math.sin(t / 300) * .08;
       const dx = player.position.x - o.p.position.x, dz = player.position.z - o.p.position.z; if (Math.hypot(dx, dz) < 5) o.p.rotation.y = Math.atan2(dx, dz); });
-    const up = Math.max(0, pitch), down = Math.max(0, -pitch), dist = 5.8 - up * 1.6;
-    const back = new THREE.Vector3(-Math.sin(player.rotation.y) * dist, 5.2 - up * 3.6 + down * 6, -Math.cos(player.rotation.y) * dist);
+    const up = Math.max(0, pitch), down = Math.max(0, -pitch), dist = (5.8 - up * 1.6) * zoom, ya = player.rotation.y + orbit;
+    const back = new THREE.Vector3(-Math.sin(ya) * dist, (5.2 - up * 3.6 + down * 6) * (zoom < 1 ? .6 + zoom * .4 : zoom), -Math.cos(ya) * dist);
     const want = player.position.clone().add(back);
     camPos = camPos ? camPos.lerp(want, .08) : want;
-    camera.position.copy(camPos); camera.lookAt(player.position.x + Math.sin(player.rotation.y) * up * 4, 1.4 + up * 6, player.position.z + Math.cos(player.rotation.y) * up * 4);
+    camera.position.copy(camPos); camera.lookAt(player.position.x + Math.sin(ya) * up * 4, 1.4 + up * 6, player.position.z + Math.cos(ya) * up * 4);
     bigs.forEach(b => b.visible = camPos.z > b.position.z + 3.5);
     occ.forEach(o => { const dx = o.position.x - camPos.x, dz = o.position.z - camPos.z; const near = Math.hypot(dx, dz) < 2.6;
       // also hide things between camera and player
@@ -1809,23 +1822,24 @@ const R = (() => {
       const side = Math.abs(dx * pz - dz * px) / pl; o.visible = !(near || (t > 0 && t < pl - .6 && side < 1.3)); });
     if (snow) { const a = snow.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * 1.2; if (y < 0) y = 14; a.setY(i, y); } a.needsUpdate = true; }
     const n = !busy ? nearest() : null;
-    $('#hint').textContent = n ? (n.type === 'npc' ? `E / SPACE: talk to ${n.npc.name}` : {travel: 'E / SPACE: take the bus / train', arcade: 'E / SPACE: play Tank Battle', wd: 'E / SPACE: play Word Defense', shop: 'E / SPACE: gift shop', checkout: 'E / SPACE: checkout'}[n.obj.type]) : '';
+    $('#hint').textContent = n ? (n.type === 'npc' ? `SPACE: talk to ${n.npc.name}` : {travel: 'SPACE: travel', arcade: 'SPACE: play Tank Battle', wd: 'SPACE: play Word Defense', shop: 'SPACE: gift shop', checkout: 'SPACE: checkout'}[n.obj.type]) : '';
     renderer.render(scene, camera);
   }
   document.addEventListener('keydown', e => {
     if (e.defaultPrevented) return;
     if (!S || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
     const k = e.key.toLowerCase();
-    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', 'r', 'f', 'pageup', 'pagedown'].includes(k)) { e.preventDefault(); if (!busy) keys[k] = true; }
-    if (!busy && k === 'v') pitch = 0;
-    if (!busy && !dlgQueue && (k === 'e' || k === ' ' || k === 'enter')) { e.preventDefault(); const n = nearest(); if (n) { Object.keys(keys).forEach(x => keys[x] = false); interact(n); } }
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', 'r', 'f', 'pageup', 'pagedown', 'q', 'e', '+', '-', 'x', 'y', 'z'].includes(k)) { e.preventDefault(); if (!busy) keys[k] = true; }
+    if (!busy && k === 'v') { pitch = 0; orbit = 0; zoom = 1; }
+    if (!busy && !dlgQueue && (k === ' ' || k === 'enter')) { e.preventDefault(); const n = nearest(); if (n) { Object.keys(keys).forEach(x => keys[x] = false); interact(n); } }
   });
   document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
   // mouse / touch drag on the 3D view: left-right = turn, up-down = look up/down
   let drag = null;
   canvas.addEventListener('pointerdown', e => { if (!busy) { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } });
-  canvas.addEventListener('pointermove', e => { if (!drag || busy || !player) return; player.rotation.y -= (e.clientX - drag[0]) * .006; pitch = Math.max(-1, Math.min(1, pitch + (drag[1] - e.clientY) * .006)); drag = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointermove', e => { if (!drag || busy || !player) return; orbit -= (e.clientX - drag[0]) * .006; pitch = Math.max(-1, Math.min(1, pitch + (drag[1] - e.clientY) * .006)); drag = [e.clientX, e.clientY]; });
   ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => drag = null));
+  canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(.5, Math.min(1.8, zoom + Math.sign(e.deltaY) * .1)); }, {passive: false});
   document.querySelectorAll('[data-k]').forEach(b => {
     const k = b.dataset.k, map = {up: 'w', down: 's', left: 'a', right: 'd'};
     b.addEventListener('pointerdown', e => { e.preventDefault(); if (!S) return; if (dlgQueue) return nextLine(); if (busy) return;
@@ -1833,7 +1847,7 @@ const R = (() => {
     ['pointerup', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => { if (map[k]) keys[map[k]] = false; }));
   });
   return {
-    controls: ['Walk with ↑/↓ (or W/S). Turn with ←/→ (or A/D). Talk with SPACE, ENTER or E.', 'Look up with R, look down with F, back to normal with V. (Or drag the picture with the mouse.)', 'In menus and questions: choose with the ARROW KEYS, confirm with ENTER.'],
+    controls: ['Walk with ↑/↓ (or W/S). Turn with ←/→ (or A/D). Talk with SPACE or ENTER.', 'CAMERA: Q / E = fly around yourself · R / F = look up / down · X / Y = zoom · V = normal view. (Or drag the picture with the mouse and use the mouse wheel.)', 'In menus and questions: choose with the ARROW KEYS, confirm with ENTER.'],
     start() { if (!started) { started = true; resize(); requestAnimationFrame(frame); } },
     setLevel, updateLook
   };
