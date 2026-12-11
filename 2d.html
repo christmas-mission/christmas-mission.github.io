@@ -6,7 +6,6 @@
 html,body{margin:0;background:#1b2838;color:#eee;font:15px/1.45 "Trebuchet MS",Arial,sans-serif}
 body{display:flex;flex-direction:column;align-items:center;padding:12px}
 #game{width:min(100%,760px)}
-@media (hover:hover) and (pointer:fine){.pad{display:none}}
 .shell{background:linear-gradient(180deg,#7e57c2,#5e35b1);border-radius:18px 18px 54px 18px;padding:16px 20px 20px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .brand{display:flex;justify-content:space-between;color:#ede7f6;font-weight:900;font-style:italic;letter-spacing:1px;margin-bottom:8px}
 .brand small{font-style:normal;color:#ffd54f}
@@ -19,6 +18,15 @@ body{display:flex;flex-direction:column;align-items:center;padding:12px}
 .dpad button{background:#212121;border:0;color:#777;border-radius:4px}
 .ab{display:flex;gap:14px;transform:rotate(-20deg)}.ab button{width:50px;height:50px;border-radius:50%;background:#ad1457;color:#f8bbd0;border:0;font-weight:900;box-shadow:0 3px 0 #6a0d38}
 .meta{color:#bbb;font-size:.8rem;margin-top:10px;text-align:center}
+@media (hover:hover) and (pointer:fine){
+ .pad,.brand{display:none}
+ body{padding:0;height:100vh;overflow:hidden;justify-content:center}
+ #game{margin:0 auto}
+ .shell{background:none;padding:0;box-shadow:none;border-radius:0}
+ .screen{padding:0;background:none;border-radius:0}
+ .hud{margin-bottom:0;border-radius:0}
+ .meta{margin-top:4px}
+}
 </style>
 <style>/* shared overlay UI – colours come from CSS variables set per version */
 .hidden{display:none!important}
@@ -1629,7 +1637,8 @@ document.addEventListener('keydown', e => {
 });
 function fit2d() {   // 2D: shrink the handheld so it fits the window without scrolling
   const g = $('#game'); if (!g || !$('.shell')) return;
-  let w = Math.min(760, innerWidth - 24); g.style.width = w + 'px';
+  const desk = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  let w = desk ? innerWidth : Math.min(760, innerWidth - 24); g.style.width = w + 'px';
   while (document.documentElement.scrollHeight > innerHeight + 1 && w > 300) { w -= 10; g.style.width = w + 'px'; }
 }
 addEventListener('resize', () => { clearTimeout(fit2d.t); fit2d.t = setTimeout(fit2d, 100); });
