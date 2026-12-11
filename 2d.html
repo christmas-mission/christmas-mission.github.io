@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Shopping Mission (2D)</title>
+<style>
+:root{--box:#fff8e1;--boxfg:#3e2723;--acc:#c62828;--accfg:#fff;--acc2:#2e7d32;--ok:#2e7d32;--no:#c62828;--inp:#fff;--border:4px solid #3e2723;--rad:6px;--mgbg:#101826;--loginbg:rgba(16,24,38,.9)}
+html,body{margin:0;background:#1b2838;color:#eee;font:15px/1.45 "Trebuchet MS",Arial,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;padding:12px}
+#game{width:min(100%,760px)}
+.shell{background:linear-gradient(180deg,#7e57c2,#5e35b1);border-radius:18px 18px 54px 18px;padding:16px 20px 20px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.brand{display:flex;justify-content:space-between;color:#ede7f6;font-weight:900;font-style:italic;letter-spacing:1px;margin-bottom:8px}
+.brand small{font-style:normal;color:#ffd54f}
+.screen{background:#37474f;border-radius:10px;padding:12px}
+.hud{display:flex;justify-content:space-between;gap:10px;background:#263238;color:#fff;padding:4px 10px;font-weight:700;font-size:.9rem;margin-bottom:6px;border-radius:3px;flex-wrap:wrap}
+.lcd{position:relative;width:100%;aspect-ratio:320/288;overflow:hidden;background:#000}
+#cv{width:100%;height:100%;image-rendering:pixelated;display:block}
+.pad{display:flex;justify-content:space-between;align-items:center;margin-top:12px;user-select:none}
+.dpad{display:grid;grid-template-columns:38px 38px 38px;grid-template-rows:38px 38px 38px}
+.dpad button{background:#212121;border:0;color:#777;border-radius:4px}
+.ab{display:flex;gap:14px;transform:rotate(-20deg)}.ab button{width:50px;height:50px;border-radius:50%;background:#ad1457;color:#f8bbd0;border:0;font-weight:900;box-shadow:0 3px 0 #6a0d38}
+.meta{color:#bbb;font-size:.8rem;margin-top:10px;text-align:center}
+</style>
+<style>/* shared overlay UI – colours come from CSS variables set per version */
+.hidden{display:none!important}
+#dlg{position:absolute;left:3%;right:3%;bottom:3%;background:var(--box);color:var(--boxfg);border:var(--border);padding:12px 14px;font-weight:700;min-height:22%;z-index:5;border-radius:var(--rad);cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#dlg .nm{display:inline-block;background:var(--acc);color:var(--accfg);padding:1px 8px;margin-bottom:5px;border-radius:var(--rad)}
+#dlg .more{position:absolute;right:12px;bottom:8px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:0}}
+#panel{position:absolute;inset:3%;background:var(--box);color:var(--boxfg);border:var(--border);padding:14px 16px;overflow:auto;z-index:6;border-radius:var(--rad);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#panel .qt{font-weight:800;font-size:1.1rem;margin-bottom:2px}
+#panel .topic{opacity:.7;font-size:.85rem;margin-bottom:6px}
+#panel .q{font-size:1.08rem;line-height:2.1;margin:6px 0}
+#panel input,#panel textarea{font:inherit;font-weight:700;background:var(--inp);color:var(--boxfg);border:2px solid var(--acc);padding:3px 7px;outline:none;border-radius:4px}
+#panel .q input{width:150px}
+#panel textarea{width:100%;min-height:56px}
+#panel .de{font-size:1.5rem;font-weight:800;margin:6px 0;color:var(--acc2)}
+#panel .wrong{color:var(--no)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.opts.col{flex-direction:column;align-items:flex-start}
+.btn{background:var(--acc);color:var(--accfg);border:0;padding:7px 15px;font:inherit;font-weight:700;border-radius:var(--rad);cursor:pointer}
+.btn:hover{filter:brightness(1.1)}.btn.alt{background:transparent;color:var(--boxfg);border:2px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}
+.opt.ok{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}.opt.no{background:var(--no)!important;color:#fff!important;text-decoration:line-through}
+input.ok,textarea.ok{background:#c8f7c5!important;color:#111!important}input.no,textarea.no{background:#f7c5c5!important;color:#111!important}
+.fb{min-height:1.4em;margin:6px 0;font-weight:700}.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.hint{opacity:.8;font-size:.85rem;margin:6px 0}
+.bar{height:8px;background:var(--inp);border-radius:4px;margin:4px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.board{text-align:center;padding:10px}.board .bt{font-size:1.6rem;font-weight:900;color:var(--acc2);margin:10px 0}.board .bx{font-size:1.1rem;margin:12px 0}
+.gifts{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left;margin:10px auto;max-width:460px}
+.list{margin:8px 0}.list small,.gifts small{opacity:.7}
+table.st{border-collapse:collapse;font-size:.8rem;margin:6px 0}table.st td{padding:2px 8px;border-bottom:1px solid rgba(128,128,128,.3)}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}.sw.on{border-color:var(--acc2)}
+#mg{position:absolute;inset:0;background:var(--mgbg);z-index:8;display:flex;flex-direction:column;color:#fff}
+#mg canvas{flex:1;width:100%;min-height:0;object-fit:contain;image-rendering:auto}
+.mgtop,.mgbot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;font-weight:700;background:rgba(0,0,0,.35)}
+.mgbot input{flex:1;font:inherit;font-size:1.1rem;padding:6px 10px;border-radius:6px;border:2px solid var(--acc);background:#0b1220;color:#fff;outline:none}
+.tq{padding:6px 10px;font-weight:700;font-size:1.05rem;background:rgba(0,0,0,.25);text-align:center}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#hint{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:2px 10px;border-radius:10px;font-size:.8rem;font-weight:700;z-index:4;pointer-events:none;white-space:nowrap}
+#hint:empty{display:none}
+#login{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;background:var(--loginbg)}
+#login form{background:var(--box);color:var(--boxfg);border:var(--border);border-radius:var(--rad);padding:18px 22px;width:min(92%,380px);display:flex;flex-direction:column;gap:6px}
+#login h2{margin:0;color:var(--acc2)}#login input{font:inherit;padding:6px 8px;border-radius:4px;border:2px solid var(--acc);background:var(--inp);color:var(--boxfg)}
+#lgMsg{min-height:1.3em;color:var(--no);font-size:.9rem}
+#teacher{background:#fff;color:#111;width:min(100%,1200px);border-radius:10px;padding:16px;font-family:Arial,sans-serif;margin:10px auto}
+#teacher table{border-collapse:collapse;font-size:.8rem}#teacher th,#teacher td{border:1px solid #ccc;padding:4px 6px;white-space:nowrap;text-align:left}#teacher th{background:#eee;position:sticky;top:0}
+#teacher .tscroll{max-height:70vh;overflow:auto}
+.linkbtn{background:none;border:0;color:#aaa;text-decoration:underline;font-size:.8rem;cursor:pointer}
+</style>
+</head><body>
+<div id="game">
+ <div class="shell">
+  <div class="brand"><span>CHRISTMAS SHOPPING MISSION</span><small>ROTHENBURG · EMMEN · EBIKON</small></div>
+  <div class="screen">
+   <div class="hud"><span id="hLevel">–</span><span id="hQuests"></span><span id="hGifts"></span><span id="hMoney"></span></div>
+   <div class="lcd">
+    <canvas id="cv" width="320" height="288"></canvas>
+    <div id="hint"></div>
+    <div id="dlg" class="hidden"></div><div id="panel" class="hidden"></div><div id="mg" class="hidden"></div>
+    <div id="login"><form id="lgForm" autocomplete="off"><h2 id="lgTitle">Christmas Shopping Mission</h2><div style="opacity:.75">Unit 5 + 6 · English</div>
+     <label>Login</label><input id="lgCode" autocapitalize="off" spellcheck="false"><label id="lgPwLabel">Password</label><input id="lgPw" type="password">
+     <div id="lgMsg"></div><button class="btn" id="lgBtn">START ▶</button></form></div>
+   </div>
+  </div>
+  <div class="pad">
+   <div class="dpad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><span></span><button data-k="right">▶</button><span></span><button data-k="down">▼</button><span></span></div>
+   <div class="ab"><button data-k="b" title="Menu">B</button><button data-k="a" title="Talk">A</button></div>
+  </div>
+ </div>
+ <div class="meta">Arrow keys / WASD = walk · Space = talk · M = menu<br><button class="linkbtn" id="lgMode">Lehrerbereich</button></div>
+</div>
+<div id="teacher" class="hidden"></div>
+<script>window.THEME={bg:'#101826',fg:'#ffffff',acc:'#4dd0e1',ok:'#66bb6a',no:'#ef5350',wall:'#263a5a',font:'Trebuchet MS, Arial'};</script>
+<script src="config.js"></script>
+<script>
+/* ===== CONTENT ===== */
+const STATIONS = [
+ {id:'T', name:'Teleporter Room', icon:'🔌', topic:'First conditional', color:'#2ecc71',
+  rule:'<b>First conditional</b> – real or possible<br><code>if + present simple, will + base verb</code><br><i>If you give me a little time, I’ll fix the teleporter.</i><br><span class="de">Nie <b>will</b> im if-Satz! ✗ If it will rain … ✓ If it rains …<br>he / she / it → -s: If the robot break<b>s</b> down …</span>',
+  levels:[
+  {name:'Level 1 · the if-part', items:[
+   {q:'If Belenus ___ (fix) the teleporter, Isabelle will be happy.', a:[['fixes']]},
+   {q:'If you ___ (give) me a little time, I’ll fix it.', a:[['give']]},
+   {q:'If the robot ___ (break) down, we will call Isabelle.', a:[['breaks']]},
+   {q:'If we ___ (try) again, we will have more luck.', a:[['try']]},
+   {q:'If Ailill ___ (not work), Belenus will repair him.', a:[["doesn't work"]]},
+   {q:'If Isabelle ___ (enter) the numbers, the teleporter will start.', a:[['enters']]},
+   {q:'If you ___ (touch) the screen, it will light up.', a:[['touch']]},
+   {q:'If my phone ___ (not have) wifi, I will go to a café.', a:[["doesn't have"]]}]},
+  {name:'Level 2 · the will-part', items:[
+   {q:'If you press the knob, the robot ___ (stop).', a:[['will stop']]},
+   {q:'If it rains tomorrow, we ___ (stay) inside.', a:[['will stay']]},
+   {q:'If Belenus messes this up, we ___ (have) a serious problem.', a:[['will have']]},
+   {q:'If you don’t charge your phone, it ___ (not work).', a:[["won't work"]]},
+   {q:'If the test goes well, Isabelle ___ (smile).', a:[['will smile']]},
+   {q:'If you help me with my homework, I ___ (let) you use my camera.', a:[['will let']]},
+   {q:'If the robot is too slow, I ___ (not buy) it.', a:[["won't buy"]]},
+   {q:'If we store the photos online, we ___ (not lose) them.', a:[["won't lose"]]}]},
+  {name:'Level 3 · both parts', items:[
+   {q:'If Isabelle ___ (be) quiet, she ___ (hear) a noise.', a:[['is'],['will hear']]},
+   {q:'If you ___ (take) a selfie, I ___ (post) it on social media.', a:[['take'],['will post']]},
+   {q:'If the light ___ (go) out, Belenus ___ (find) a solution.', a:[['goes'],['will find']]},
+   {q:'If my computer ___ (break) down, I ___ (go) to a repair shop.', a:[['breaks'],['will go']]},
+   {q:'If we ___ (not hurry), we ___ (miss) the bus.', a:[["don't hurry"],['will miss']]},
+   {q:'If Ailill ___ (explode) again, Isabelle ___ (be) very angry.', a:[['explodes'],['will be']]},
+   {q:'If you ___ (forget) your PIN, you ___ (not get) into your phone.', a:[['forget'],["won't get"]]},
+   {q:'If the new robot ___ (work), the scientists ___ (be) famous.', a:[['works'],['will be']]}]}]},
+ {id:'D', name:'Dream Lab', icon:'💭', topic:'Second conditional', color:'#3d8bfd',
+  rule:'<b>Second conditional</b> – unreal, a dream (now or future)<br><code>if + past simple, would + base verb</code><br><i>If I lived here, I wouldn’t tell anyone either.</i><br><span class="de">Past-Form, aber keine Vergangenheit! · If I <b>were</b> you … (auch <b>was</b>) · can → <b>could</b></span>',
+  levels:[
+  {name:'Level 1 · the if-part', items:[
+   {q:'If I ___ (have) a teleporter, I would visit New York.', a:[['had']]},
+   {q:'If Belenus ___ (be) a human, he would drink coffee.', a:[['were','was']]},
+   {q:'If we ___ (live) on the moon, we would float around.', a:[['lived']]},
+   {q:'If I ___ (know) the code, I would open the door.', a:[['knew']]},
+   {q:'If robots ___ (do) all the work, we would have more free time.', a:[['did']]},
+   {q:'If my phone ___ (not exist), I would talk to people more.', a:[["didn't exist"]]},
+   {q:'If Isabelle ___ (find) a door, she would run away.', a:[['found']]},
+   {q:'If you ___ (can) fly, where would you go?', a:[['could']]}]},
+  {name:'Level 2 · the would-part', items:[
+   {q:'If I won a million francs, I ___ (buy) a robot.', a:[['would buy']]},
+   {q:'If I were you, I ___ (talk) to Isabelle.', a:[['would talk']]},
+   {q:'If I had a robot, it ___ (clean) my room.', a:[['would clean']]},
+   {q:'If the teleporter worked, we ___ (not need) cars.', a:[["wouldn't need"]]},
+   {q:'If I was invisible, I ___ (not go) to school.', a:[["wouldn't go"]]},
+   {q:'If Belenus were nice, he ___ (help) Isabelle.', a:[['would help']]},
+   {q:'If I could speak to animals, I ___ (ask) my cat lots of questions.', a:[['would ask']]},
+   {q:'If we had more time, we ___ (build) a new robot.', a:[['would build']]}]},
+  {name:'Level 3 · both parts', items:[
+   {q:'If I ___ (be) a robot, I ___ (never sleep).', a:[['were','was'],['would never sleep']]},
+   {q:'If we ___ (have) a time machine, we ___ (travel) to 1969.', a:[['had'],['would travel']]},
+   {q:'If Isabelle ___ (know) the truth, she ___ (be) very angry.', a:[['knew'],['would be']]},
+   {q:'If I ___ (not have) a phone, I ___ (read) more books.', a:[["didn't have"],['would read']]},
+   {q:'If my camera ___ (be) waterproof, I ___ (take) photos under water.', a:[['were','was'],['would take']]},
+   {q:'If you ___ (live) in a big city, you ___ (not need) a car.', a:[['lived'],["wouldn't need"]]},
+   {q:'If robots ___ (can) think, they ___ (not want) to work.', a:[['could'],["wouldn't want"]]},
+   {q:'If I ___ (find) a mysterious device, I ___ (show) it to my teacher.', a:[['found'],['would show']]}]}]},
+ {id:'C', name:'Control Room', icon:'🎛️', topic:'First or second?', color:'#f39c12',
+  rule:'<b>Real or a dream?</b><br>Can it really happen? → <b>First</b>: if + present, will<br>Is it unreal / just a dream? → <b>Second</b>: if + past, would<br><span class="de">Schau, was im anderen Satzteil steht: <b>will</b> → present im if-Teil · <b>would</b> → past im if-Teil</span>',
+  levels:[
+  {name:'Level 1 · real or a dream?', items:[
+   {k:'cls', q:'If it snows tomorrow, we will build a snowman.', c:'First'},
+   {k:'cls', q:'If I were a superhero, I would fly to school.', c:'Second'},
+   {k:'cls', q:'If you press the knob, Belenus will stop.', c:'First'},
+   {k:'cls', q:'If I had wings, I would fly to Hawaii.', c:'Second'},
+   {k:'cls', q:'If we miss the bus, we will be late.', c:'First'},
+   {k:'cls', q:'If dogs could talk, they would tell funny stories.', c:'Second'},
+   {k:'cls', q:'If I lived in a castle, I would have a huge room.', c:'Second'},
+   {k:'cls', q:'If you study, you will pass the test.', c:'First'},
+   {k:'cls', q:'If Isabelle finds the door, she will escape.', c:'First'},
+   {k:'cls', q:'If I was the head of the school, there would be no tests.', c:'Second'}]},
+  {name:'Level 2 · choose the form', items:[
+   {k:'mc', q:'If Isabelle ___ the door, she will escape.', o:['finds','found','would find'], c:'finds'},
+   {k:'mc', q:'If I ___ you, I would ask for help.', o:['am','were','will be'], c:'were'},
+   {k:'mc', q:'If the robot breaks down, Belenus ___ it.', o:['fixes','would fix','will fix'], c:'will fix'},
+   {k:'mc', q:'If we ___ a teleporter, we would visit Japan.', o:['have','had','will have'], c:'had'},
+   {k:'mc', q:'If you don’t hurry, you ___ the bus.', o:['will miss','would miss','missed'], c:'will miss'},
+   {k:'mc', q:'If I won the lottery, I ___ a new camera.', o:['will buy','would buy','buy'], c:'would buy'},
+   {k:'mc', q:'If my phone ___, I will use my brother’s.', o:['breaks','broke','will break'], c:'breaks'},
+   {k:'mc', q:'If cats could talk, they ___ us what to do.', o:['will tell','would tell','told'], c:'would tell'},
+   {k:'mc', q:'If it ___ tomorrow, we will stay at home.', o:['rains','rained','will rain'], c:'rains'},
+   {k:'mc', q:'If I ___ more time, I would learn Japanese.', o:['have','had','would have'], c:'had'},
+   {k:'mc', q:'She will be angry if you ___ her robot.', o:['break','broke','will break'], c:'break'},
+   {k:'mc', q:'We would go to the moon if we ___ a rocket.', o:['have','had','will have'], c:'had'}]},
+  {name:'Level 3 · real or dream? You decide!', items:[
+   {q:'<span class="tag real">real</span> If the test ___ (be) easy, I ___ (be) happy.', a:[['is'],['will be']]},
+   {q:'<span class="tag dream">dream</span> If I ___ (be) a famous photographer, I ___ (travel) the world.', a:[['were','was'],['would travel']]},
+   {q:'<span class="tag real">real</span> If we ___ (finish) early, we ___ (play) a game.', a:[['finish'],['will play']]},
+   {q:'<span class="tag dream">dream</span> If my dog ___ (can) talk, it ___ (tell) me secrets.', a:[['could'],['would tell']]},
+   {q:'<span class="tag real">real</span> If you ___ (not charge) the robot, it ___ (stop).', a:[["don't charge"],['will stop']]},
+   {q:'<span class="tag dream">dream</span> If I ___ (live) in the year 2100, I ___ (have) a flying car.', a:[['lived'],['would have']]},
+   {q:'<span class="tag real">real</span> If Belenus ___ (smile) again, Isabelle ___ (get) suspicious.', a:[['smiles'],['will get']]},
+   {q:'<span class="tag dream">dream</span> If I ___ (not have) to go to school, I ___ (sleep) until noon.', a:[["didn't have"],['would sleep']]}]}]},
+ {id:'W', name:'Workshop', icon:'🔧', topic:'Find the mistake', color:'#e74c3c',
+  rule:'<b>Find and fix the mistake</b><br>Each sentence has <b>one</b> mistake. Write the whole sentence correctly.<br>First: <code>if + present, will</code> · Second: <code>if + past, would</code><br><span class="de">Typische Fehler: will/would im if-Teil · fehlendes -s · first und second gemischt</span>',
+  levels:[
+  {name:'Level 1 · repair the sentences', items:[
+   {k:'fix', q:'If it will rain, we will stay inside.', a:['If it rains, we will stay inside.']},
+   {k:'fix', q:'If I would have a robot, it would do my homework.', a:['If I had a robot, it would do my homework.']},
+   {k:'fix', q:'If Belenus fixes the teleporter, Isabelle would be happy.', a:['If Belenus fixes the teleporter, Isabelle will be happy.']},
+   {k:'fix', q:'If I were rich, I will buy a castle.', a:['If I were rich, I would buy a castle.','If I was rich, I would buy a castle.']},
+   {k:'fix', q:'If you press the knob, the robot stop.', a:['If you press the knob, the robot will stop.']},
+   {k:'fix', q:'If we lived on Mars, we would needed space suits.', a:['If we lived on Mars, we would need space suits.']},
+   {k:'fix', q:'If she don’t hurry, she will miss the bus.', a:["If she doesn't hurry, she will miss the bus."]},
+   {k:'fix', q:'If I knowed the answer, I would tell you.', a:['If I knew the answer, I would tell you.']},
+   {k:'fix', q:'If the robot break down, we will call Belenus.', a:['If the robot breaks down, we will call Belenus.']},
+   {k:'fix', q:'If I was you, I would talked to her.', a:['If I was you, I would talk to her.','If I were you, I would talk to her.']},
+   {k:'fix', q:'If you will give me time, I’ll fix it.', a:["If you give me time, I'll fix it."]},
+   {k:'fix', q:'If dogs can talk, they would tell funny stories.', a:['If dogs could talk, they would tell funny stories.']}]}]}
+];
+/* ---- vocabulary (Quizlet list Unit 6) ---- */
+const VOCAB = [
+['camera','Kamera, Fotoapparat'],['computer','Computer'],['device','Gerät, Apparat'],['electronic','elektronisch'],['funny','lustig, witzig'],
+['mysterious','geheimnisvoll, mysteriös'],['photographer','Fotograf/-in'],['robot','Roboter'],['romantic','romantisch'],['screen','Bildschirm'],
+['advantage','Vorteil'],['clever','klug, gescheit'],['complicated','kompliziert'],['flat','flach'],['fun fact','witzige Tatsache'],
+['history','Geschichte'],['intriguing','faszinierend, interessant'],['leather','Leder'],['light','leicht (Gewicht)'],['made of wood','aus Holz gemacht'],
+['mirror','Spiegel'],['model','Modell'],['photograph','Fotografie'],['round','rund, rundlich'],['science fiction','Science-Fiction'],
+['selfie','Selfie'],['self-portrait','Selbstporträt'],['shape','Form, Gestalt'],['slow','langsam'],['social media','soziale Medien'],
+['store','speichern, lagern'],['take photos','Fotos machen'],['technology','Technologie, Technik'],['assume','annehmen, vermuten'],['ball','Ball, Kugel'],
+['broken','kaputt'],['ceiling','(Zimmer)decke'],['coffee','Kaffee'],['confused','verwirrt'],['desk','Schreibtisch'],
+['ending','Ende, Schluss, Ausgang'],['enter','betreten, eintippen'],['have luck','Glück haben'],['human','Mensch, menschliches Wesen'],['immediately','sofort, gleich'],
+['knob','Knopf, Drehknopf'],['mess up','vermasseln, durcheinanderbringen'],['power','Macht, Kraft'],['prototype','Prototyp'],['return','zurückkehren'],
+['reusable','wiederverwendbar'],['scary','unheimlich, furchterregend'],['serious','ernst, ernsthaft'],['smile','lächeln'],['solution','Lösung'],
+['suddenly','plötzlich'],['touch screen','Touchscreen'],['unfinished','unvollendet'],['usual','üblich, gewöhnlich'],['wireless','drahtlos'],['work','funktionieren']];
+const VOCAB_ALT = {'take photos':['take pictures','take photos'],'touch screen':['touchscreen','touch screen'],'self-portrait':['self portrait','self-portrait'],'science fiction':['sci-fi','science fiction']};
+const CONTEXT = [
+ ['Belenus is a tall, powerful-looking r___.', 'robot'],
+ ['You type the numbers on the t___ s___ with your finger.', 'touch screen'],
+ ['A silver ball was hanging from the c___.', 'ceiling'],
+ ['Isabelle twisted a k___ on Belenus’s neck.', 'knob'],
+ ['Belenus brought the unfinished p___ of the teleporter.', 'prototype'],
+ ['My headphones are w___ – I don’t need a cable.', 'wireless'],
+ ['Some of the robots on the walls were b___.', 'broken'],
+ ['Isabelle was c___ – she didn’t know where she was.', 'confused'],
+ ['S___, there was a flash of light.', 'suddenly'],
+ ['Come here i___! Not tomorrow – now!', 'immediately'],
+ ['This bag is made of l___.', 'leather'],
+ ['Look in the m___ before you leave the house!', 'mirror'],
+ ['A s___ is a photo you take of yourself with your phone.', 'selfie'],
+ ['Instagram and TikTok are s___ m___.', 'social media'],
+ ['I want to s___ all my photos on my computer.', 'store'],
+ ['This problem is too c___ – I don’t understand it.', 'complicated'],
+ ['One a___ of a smartphone is that you can always call for help.', 'advantage'],
+ ['I love stories with a happy e___.', 'ending'],
+ ['That horror film was really s___!', 'scary'],
+ ['“We have a s___ problem,” Isabelle thought.', 'serious'],
+ ['Isabelle e___ two numbers on the screen.', 'entered'],
+ ['We need a s___ to this problem.', 'solution'],
+ ['Is it a h___ or a robot? It looks like a real woman!', 'human'],
+ ['This camera is very l___ – it weighs only 130 grams.', 'light'],
+ ['It isn’t u___ to have robots in an office.', 'usual'],
+ ['Don’t throw the bottle away – it’s r___.', 'reusable'],
+ ['Does the teleporter w___? – No, it’s broken.', 'work'],
+ ['Ten minutes later, Isabelle r___ to the office.', 'returned'],
+ ['A p___ takes pictures for a magazine.', 'photographer'],
+ ['I a___ you are hungry after school.', 'assume'],
+ ['My old computer is so s___ – it takes ages to start.', 'slow'],
+ ['Star Wars is a famous s___ f___ film.', 'science fiction'],
+ ['In history class we learn about the h___ of cameras.', 'history'],
+ ['If Belenus m___ this up, we will have a serious problem.', 'messes'],
+ ['Belenus didn’t say anything. He just s___.', 'smiled']];
+/* ---- separate pool for the Final Test Run (not used in the stations) ---- */
+const EXAM = [
+ {t:'first', q:'If Isabelle ___ (wait), Belenus will come back.', a:[['waits']]},
+ {t:'first', q:'If the camera ___ (not work), I will take photos with my phone.', a:[["doesn't work"]]},
+ {t:'first', q:'If you touch that button, the alarm ___ (go) off.', a:[['will go']]},
+ {t:'first', q:'We ___ (not finish) the robot if we don’t work faster.', a:[["won't finish"]]},
+ {t:'first', q:'If it ___ (be) sunny on Saturday, we ___ (go) to the lake.', a:[['is'],['will go']]},
+ {t:'first', q:'If my parents ___ (say) yes, I ___ (buy) a drone.', a:[['say'],['will buy']]},
+ {t:'second', q:'If I ___ (be) a photographer, I would travel to Africa.', a:[['were','was']]},
+ {t:'second', q:'If we ___ (have) a robot, it would cook for us.', a:[['had']]},
+ {t:'second', q:'If Isabelle knew Belenus’s plan, she ___ (not trust) him.', a:[["wouldn't trust"]]},
+ {t:'second', q:'If I could change one thing, I ___ (change) the school rules.', a:[['would change']]},
+ {t:'second', q:'If my brother ___ (be) more clever, he ___ (understand) the problem.', a:[['were','was'],['would understand']]},
+ {t:'second', q:'If I ___ (not have) to work, I ___ (play) football all day.', a:[["didn't have"],['would play']]},
+ {t:'choose', k:'mc', q:'If you ___ the knob, Belenus will stop.', o:['twist','twisted','would twist'], c:'twist'},
+ {t:'choose', k:'mc', q:'If I were invisible, I ___ into the cinema for free.', o:['will go','would go','go'], c:'would go'},
+ {t:'choose', k:'mc', q:'If the teleporter ___ again, we will need a new one.', o:['breaks','broke','will break'], c:'breaks'},
+ {t:'choose', k:'mc', q:'If humans ___ fly, we wouldn’t need planes.', o:['can','could','will'], c:'could'},
+ {t:'choose', k:'cls', q:'If I had a time machine, I would visit the dinosaurs.', c:'Second'},
+ {t:'choose', k:'cls', q:'If the bus is late, I will walk.', c:'First'},
+ {t:'fix', k:'fix', q:'If he will come, we will start.', a:['If he comes, we will start.']},
+ {t:'fix', k:'fix', q:'If I would be you, I would say sorry.', a:['If I were you, I would say sorry.','If I was you, I would say sorry.']},
+ {t:'fix', k:'fix', q:'If the robot works, Isabelle would be happy.', a:['If the robot works, Isabelle will be happy.']},
+ {t:'fix', k:'fix', q:'If we had more money, we will buy a new computer.', a:['If we had more money, we would buy a new computer.']},
+ {t:'vocab', k:'voc', q:'Gerät, Apparat', a:['device']},
+ {t:'vocab', k:'voc', q:'Bildschirm', a:['screen']},
+ {t:'vocab', k:'voc', q:'verwirrt', a:['confused']},
+ {t:'vocab', k:'voc', q:'plötzlich', a:['suddenly']},
+ {t:'vocab', k:'voc', q:'Lösung', a:['solution']},
+ {t:'vocab', k:'voc', q:'drahtlos', a:['wireless']},
+ {t:'vocab', k:'voc', q:'Vorteil', a:['advantage']},
+ {t:'vocab', k:'voc', q:'kompliziert', a:['complicated']}];
+const EXAM_MIX = {first:4, second:4, choose:4, fix:3, vocab:5};
+const QUIZLET = 'https://quizlet.com/_kfbt8p';
+
+/* ===== UNIT 5 – Victorian London (past simple / past continuous) ===== */
+const U5 = {
+ ps: [ // past simple forms (regular, irregular, spelling)
+  {q:'Yesterday Oliver ___ (cry) all night.', a:[['cried']]},
+  {q:'The coach ___ (stop) in front of the workhouse.', a:[['stopped']]},
+  {q:'Fagin ___ (plan) a new crime.', a:[['planned']]},
+  {q:'Oliver ___ (study) the faces of the other boys.', a:[['studied']]},
+  {q:'Nancy ___ (go) to the bridge at midnight.', a:[['went']]},
+  {q:'The old man ___ (buy) a candle for his room.', a:[['bought']]},
+  {q:'The police ___ (catch) the pickpocket in the market.', a:[['caught']]},
+  {q:'Mr Brownlow ___ (think) that Oliver was a good boy.', a:[['thought']]},
+  {q:'Jack Dawkins ___ (steal) a handkerchief.', a:[['stole']]},
+  {q:'Oliver ___ (run) away from the undertaker’s shop.', a:[['ran']]},
+  {q:'Bill Sikes ___ (take) Oliver to a big house.', a:[['took']]},
+  {q:'Charles Dickens ___ (write) many novels.', a:[['wrote']]},
+  {q:'The children ___ (carry) heavy baskets.', a:[['carried']]},
+  {q:'The boys ___ (sit) around the fire.', a:[['sat']]},
+  {q:'Oliver ___ (ask) for more food.', a:[['asked']]},
+  {q:'The judge ___ (decide) to let Oliver go.', a:[['decided']]}],
+ pc: [ // past continuous
+  {q:'At eight o’clock Nancy ___ (sing) in the pub.', a:[['was singing']]},
+  {q:'The boys ___ (not work) when Mr Bumble came in.', a:[["weren't working"]]},
+  {q:'It ___ (rain) when Oliver arrived in London.', a:[['was raining']]},
+  {q:'Fagin ___ (count) his money when the door opened.', a:[['was counting']]},
+  {q:'The children ___ (play) in the narrow street.', a:[['were playing']]},
+  {q:'Oliver ___ (not sleep) – he was too hungry.', a:[["wasn't sleeping"]]},
+  {q:'What ___ you ___ (do) at nine o’clock last night?', a:[['were'],['doing']]},
+  {q:'The workers ___ (sit) in the factory all day.', a:[['were sitting']]},
+  {q:'Mr Brownlow ___ (read) a book when the boys stole his handkerchief.', a:[['was reading']]},
+  {q:'___ Nancy ___ (cry) when Bill came home?', a:[['Was'],['crying']]}],
+ mix: [ // past simple vs past continuous
+  {q:'Oliver ___ (walk) along the street when he ___ (meet) Jack Dawkins.', a:[['was walking'],['met']]},
+  {q:'While Fagin ___ (cook) sausages, Oliver ___ (fall) asleep.', a:[['was cooking'],['fell']]},
+  {q:'The police ___ (arrive) while the boys ___ (run) away.', a:[['arrived'],['were running']]},
+  {q:'When Nancy ___ (come) in, Bill ___ (sit) by the fire.', a:[['came'],['was sitting']]},
+  {q:'While the judge ___ (talk), a witness ___ (stand) up.', a:[['was talking'],['stood']]},
+  {k:'mc', q:'Every day the children ___ for twelve hours.', o:['worked','were working','work'], c:'worked'},
+  {k:'mc', q:'Oliver ___ the answer, but he didn’t say anything.', o:['knew','was knowing','knows'], c:'knew'},
+  {k:'mc', q:'While Oliver was sleeping, somebody ___ at the door.', o:['knocked','was knocking','knock'], c:'knocked'},
+  {k:'mc', q:'At midnight it ___ and the streets were empty.', o:['was snowing','snowed','snows'], c:'was snowing'},
+  {k:'mc', q:'Nancy ___ when she saw Oliver again.', o:['smiled','was smiling','smiles'], c:'smiled'}],
+ qn: [ // questions & negatives
+  {q:'___ Oliver ___ (ask) for more food?', a:[['Did'],['ask']]},
+  {q:'Fagin ___ (not trust) Bill Sikes.', a:[["didn't trust"]]},
+  {q:'Where ___ Jack Dawkins ___ (find) Oliver?', a:[['did'],['find']]},
+  {q:'The boys ___ (not go) to school.', a:[["didn't go"]]},
+  {q:'___ Nancy ___ (help) Oliver? – Yes, she did.', a:[['Did'],['help']]},
+  {q:'Oliver ___ (not have) any parents.', a:[["didn't have"]]},
+  {q:'Who ___ (steal) the handkerchief? – Jack Dawkins did.', a:[['stole']]},
+  {q:'Why ___ Oliver ___ (run) away?', a:[['did'],['run']]}],
+ fix: [
+  {k:'fix', q:'While Nancy was sing, Bill came in.', a:['While Nancy was singing, Bill came in.']},
+  {k:'fix', q:'Oliver didn’t asked for more food.', a:["Oliver didn't ask for more food."]},
+  {k:'fix', q:'The boys was playing in the street.', a:['The boys were playing in the street.']},
+  {k:'fix', q:'Fagin buyed a new frying pan.', a:['Fagin bought a new frying pan.']},
+  {k:'fix', q:'Did Oliver found a new home?', a:['Did Oliver find a new home?']},
+  {k:'fix', q:'The police stoped the coach.', a:['The police stopped the coach.']},
+  {k:'fix', q:'Oliver was knowing the answer.', a:['Oliver knew the answer.']},
+  {k:'fix', q:'When Nancy was arriving, Bill was angry.', a:['When Nancy arrived, Bill was angry.']}]
+};
+const VOCAB5_RAW = `coal mine - Kohlenbergwerk
+factory - Fabrik
+master - Herr, Meister
+polite - höflich
+porridge - Porridge, Haferbrei
+steal - stehlen
+textile - Textil-
+Victorian Age - Viktorianisches Zeitalter
+wallet - Brieftasche, Portemonnaie
+workhouse - Armenhaus (im Viktorianischen England)
+afford - sich etw. leisten
+age - Alter
+all work and no play (makes Jack a dull boy) - Arbeit allein (macht auch nicht glücklich)
+apart from - abgesehen von, ausser
+basically - im Grunde, hauptsächlich
+be like - sein wie
+bible - Bibel
+British Empire - Britisches Empire (Weltreich)
+business - Geschäft, Handel
+chalk - Kreide
+child labour - Kinderarbeit
+countryside - Landschaft, ländliches Gebiet
+dirty - schmutzig
+educated - gebildet
+education - Bildung, Ausbildung
+elementary school - Grundschule, Primarschule
+excellent - ausgezeichnet
+false - falsch
+farmer - Bauer, Bäuerin
+free - hier: gratis
+minister - Minister/-in
+most - hier: die meisten
+narrow - eng, schmal
+politics - Politik
+princess - Prinzessin
+queen - Königin
+rent - Miete
+support - unterstützen
+time of change - Zeit der Veränderung/Umwälzung
+Victorian - viktorianisch
+worker - Arbeiter/-in
+(not) anymore - (nicht) mehr
+action - Handlung
+beard - Bart
+bowl - Schale
+bread - Brot
+candle - Kerze
+cellar - Keller
+Christmas carol - Weihnachtslied
+coat - Mantel
+courtroom - Gerichtssaal
+criminal - Verbrecher/-in
+crossroad - Kreuzung, Scheideweg
+eventually - schliesslich, irgendwann
+fill in a form - ein Formular ausfüllen
+frying pan - Bratpfanne
+gang - Truppe, Bande
+gentleman - Herr, Gentleman
+hall - Saal
+hungry - hungrig
+iron - Eisen
+lend - leihen
+marry - heiraten
+merry Christmas - frohe Weihnachten
+midnight - Mitternacht
+mill - Fabrik, Mühle
+novel - Roman
+nowhere - nirgendwo
+of course not - natürlich nicht
+orphan - Waisenkind
+owner - Besitzer/-in, Eigentümer/-in
+pan - Pfanne
+pass out - ohnmächtig werden
+path - Weg, Pfad
+pickpocket - Taschendieb/-in
+pollution - Verschmutzung, Umweltverschmutzung
+pot - Topf
+prayer - Gebet
+prison - Gefängnis
+sausage - Wurst
+short story - Kurzgeschichte
+sir - (mein) Herr
+situation - Situation, Lage
+stone - Stein
+supper - Abendessen
+thief - Dieb/-in
+trust - vertrauen
+uniform - Uniform
+wash - waschen
+whisper - flüstern
+working class - Arbeiterklasse
+Would you mind ...-ing ...? - Haben Sie etwas dagegen, ... zu ...?
+yes, of course - ja, natürlich
+court - hier: Gericht
+decide - entscheiden
+defend - verteidigen
+extra - zusätzlich
+happen - geschehen
+judge - Richter/-in
+robbery - Raub, Raubüberfall
+save - retten
+statement of defence - Verteidigungsschreiben
+trial - Prozess
+unfair - unfair
+witness - Zeuge, Zeugin`;
+// [english, german, accepted answers]
+const VOCAB5 = VOCAB5_RAW.split('\n').map(l => {
+  const i = l.indexOf(' - '); const en = l.slice(0, i).trim(), de = l.slice(i + 3).trim();
+  const alts = new Set([en, en.replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim(), en.replace(/[()]/g, '')]);
+  if (/would you mind/i.test(en)) { alts.add('would you mind'); alts.add('would you mind -ing'); }
+  if (en === 'crossroad') alts.add('crossroads');
+  return [en, de, [...alts]];
+});
+/* ---- irregular verbs (Raphael's list) ---- */
+const VERBS_RAW = `be(sein) - was/were, been
+become(werden) - became, become
+begin(beginnen) - began, begun
+break(brechen) - broke, broken
+bring(bringen) - brought, brought
+buy(kaufen) - bought, bought
+catch(fangen) - caught, caught
+choose(wählen) - chose, chosen
+come(kommen) - came, come
+cost(kosten) - cost, cost
+cut(schneiden) - cut, cut
+do(tun/machen) - did, done
+draw(zeichnen/ziehen) - drew, drawn
+dream(träumen) - dreamt/dreamed, dreamt/dreamed
+drink(trinken) - drank, drunk
+drive(fahren) - drove, driven
+eat(essen) - ate, eaten
+fall(fallen) - fell, fallen
+feel(fühlen) - felt, felt
+find(finden) - found, found
+fly(fliegen) - flew, flown
+forget(vergessen) - forgot, forgotten
+get(bekommen/holen) - got, got/gotten
+give(geben) - gave, given
+go(gehen) - went, gone
+grow(wachsen) - grew, grown
+hang(hängen) - hung, hung
+have(haben) - had, had
+hear(hören) - heard, heard
+hit(schlagen) - hit, hit
+keep(behalten) - kept, kept
+know(wissen/kennen) - knew, known
+lead(führen/leiten) - led, led
+learn(lernen) - learnt/learned, learnt/learned
+leave(verlassen) - left, left
+lend(leihen) - lent, lent
+lose(verlieren) - lost, lost
+make(machen/herstellen) - made, made
+mean(bedeuten) - meant, meant
+meet(treffen) - met, met
+put(setzen/stellen/legen) - put, put
+read(lesen) - read, read
+run(rennen/laufen) - ran, run
+say(sagen) - said, said
+see(sehen) - saw, seen
+sell(verkaufen) - sold, sold
+send(senden/schicken) - sent, sent
+set(setzen/stellen/legen) - set, set
+shine(scheinen/leuchten) - shone, shone
+show(zeigen) - showed, shown
+sing(singen) - sang, sung
+sit(sitzen) - sat, sat
+sleep(schlafen) - slept, slept
+speak(sprechen) - spoke, spoken
+spread(verbreiten/ausbreiten) - spread, spread
+stand(stehen) - stood, stood
+take(nehmen) - took, taken
+teach(lehren/unterrichten) - taught, taught
+tell(erzählen/berichten) - told, told
+think(denken) - thought, thought
+throw(werfen) - threw, thrown
+understand(verstehen) - understood, understood
+wake(aufwecken/aufwachen) - woke, woken
+wear(tragen) - wore, worn
+win(gewinnen) - won, won
+write(schreiben) - wrote, written`;
+U5.verbs = VERBS_RAW.split('\n').map(l => {
+  const m = l.match(/^(\S+)\((.+?)\) - (.+?), (.+)$/);
+  return {q: `<b>${m[1]}</b> <i>(${m[2]})</i> – ___ – ___`, a: [m[3].split('/'), m[4].split('/')]};
+});
+
+/* ---- Oliver Twist (Penguin Reader) – simple content questions ---- */
+U5.book = [
+ ['Where was Oliver born?', ['in a workhouse', 'in a prison', 'in a bookshop'], 0],
+ ['Oliver said: “Please, sir, I want some …”', ['more', 'money', 'bread'], 0],
+ ['Who took Oliver after the workhouse?', ['Mr Sowerberry, the coffin-maker', 'Fagin', 'Mr Brownlow'], 0],
+ ['Why did Oliver fight with Noah Claypole?', ['Noah said bad things about Oliver’s mother', 'Noah stole Oliver’s food', 'Noah hit Mr Bumble'], 0],
+ ['Who met Oliver on the way to London and bought him food?', ['Jack Dawkins', 'Bill Sikes', 'Mr Grimwig'], 0],
+ ['What did Fagin’s boys learn?', ['to steal handkerchiefs and purses', 'to read and write', 'to make coffins'], 0],
+ ['What happened at the bookshop?', ['The boys stole from an old gentleman and Oliver was caught', 'Oliver bought a book for Fagin', 'Oliver found his mother’s ring'], 0],
+ ['Who took Oliver to his home after the police station?', ['Mr Brownlow', 'Mr Bumble', 'Toby Crackit'], 0],
+ ['In Mr Brownlow’s house there was a picture of a lady. What was strange?', ['Oliver looked exactly like her', 'The lady was Nancy', 'The picture was stolen'], 0],
+ ['Who caught Oliver in the street and took him back to Fagin?', ['Nancy and Bill Sikes', 'Mrs Bedwin', 'Charley Bates and Noah'], 0],
+ ['Why did Bill Sikes need Oliver for the burglary?', ['Oliver was small enough for a small window', 'Oliver could open every lock', 'Oliver knew the people in the house'], 0],
+ ['What happened to Oliver during the burglary?', ['He was shot in the arm', 'He stole the silver', 'He ran back to London'], 0],
+ ['Who looked after Oliver in the house in Chertsey?', ['Mrs Maylie and Rose', 'Fagin and Nancy', 'Mr Bumble and Noah'], 0],
+ ['Who is Monks?', ['Oliver’s half-brother', 'Fagin’s son', 'a police officer'], 0],
+ ['Where did Nancy meet Rose and Mr Brownlow?', ['on London Bridge', 'in the workhouse', 'at Fagin’s house'], 0],
+ ['What happened to Nancy?', ['Bill Sikes killed her', 'She went to America', 'She married Mr Brownlow'], 0],
+ ['How did Bill Sikes die?', ['He fell from a roof with a rope around his neck', 'His dog attacked him', 'He drowned in the river'], 0],
+ ['How does the story end for Oliver?', ['He lives with Mr Brownlow as his son', 'He goes back to the workhouse', 'He becomes a thief like Fagin'], 0]
+].map(([q, o, c]) => ({k: 'mc', q, o, c: o[c]}));
+
+/* ===== CHRISTMAS SHOPPING MISSION – shared levels & story ===== */
+/* Tile legend (used by 2D and 3D):
+   . grass  , pavement  = road  R rails  T tree  P plant  X Christmas tree  ~ fountain
+   # building (outside)  W wall (inside)  G glass front  D door (walkable)  H house door (solid)
+   F floor  C cinema carpet  S counter  A arcade machine  E escalator  B bench  Z bus stop  Q train platform */
+const LEVELS = [
+ {id: 'home', name: 'Rothenburg', sub: 'Home', outdoor: true, spawn: [4, 13],
+  rows: [
+  'TTTTTTTTTTTTTTTTTTTTTTTT',
+  'T..#####..T..########..T',
+  'T..#####.....########..T',
+  'T..##H##.....###HH###..T',
+  'T,,,,,,,,,,,,,,,,,,,,,,T',
+  'T======================T',
+  'T======================T',
+  'T,,,,,,,,,,,,,,,,,,,,,,T',
+  'T..P....B....Z.....P...T',
+  'T......................T',
+  'T..####......T.....T...T',
+  'T..####................T',
+  'T..##H#.......X........T',
+  'T......................T',
+  'T....T........T....T...T',
+  'TTTTTTTTTTTTTTTTTTTTTTTT'],
+  signs: [{x: 16.5, y: 1, t: 'SEKUNDARSCHULE ROTHENBURG', big: true}, {x: 5, y: 10, t: 'HOME'}, {x: 13, y: 8, t: 'MUM’S CAR'}],
+  npcs: [
+   {id: 'mum', x: 6, y: 13, look: 'mum', name: 'Mum', pools: ['u6first'], intro: true,
+    hi: 'There you are! It’s the last Saturday before Christmas – and you haven’t got any presents yet!'},
+   {id: 'luca', x: 10, y: 9, look: 'friend', name: 'Luca', pools: ['u6voc'], hi: 'Hey! Before you go shopping – do you still know our English words from Unit 6?'}],
+  objects: [{x: 13, y: 8, type: 'travel'}],
+  unlock: {quests: 2, text: 'Mum will drive you to the Kino Center Maxx! Go to her car (yellow sign).'}},
+
+ {id: 'maxx', name: 'Kino Center Maxx', sub: 'Emmenbrücke · Unit 6', spawn: [12, 13],
+  rows: [
+  'WWWWWWWWWWWWWWWWWWWWWWWW',
+  'WCCCCCCCWFFFFFFWCCCCCCCW',
+  'WCCCCCCCWFFFFFFWCCCCCCCW',
+  'WCCCCCCCWFFFFFFWCCCCCCCW',
+  'WWWWDWWWWFFFFFFWWWWDWWWW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFSSSFFFFFFFFFFFFFSSSFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFFFFFPFFFFFFFFPFFFFFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFAAAFFFFFFFFFFFSSSSFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WGGGGGGGGGGDDGGGGGGGGGGW',
+  ',,,,,,,,,,,,,,,,,,,,,,,,',
+  ',,,,,Z,,,,,,,,,,,,,,,,,,',
+  '========================'],
+  signs: [{x: 12, y: 12, t: 'KINO CENTER MAXX', big: true, out: true}, {x: 4, y: 0, t: 'SAAL 1'}, {x: 19, y: 0, t: 'SAAL 2'}, {x: 3, y: 6, t: 'TICKETS'},
+          {x: 19, y: 6, t: 'POPCORN'}, {x: 4, y: 10, t: 'GAMING ZONE'}, {x: 18.5, y: 10, t: 'GIFT SHOP'}, {x: 5, y: 14, t: 'BUS'}],
+  npcs: [
+   {id: 'cashier', x: 3, y: 7, look: 'staff', name: 'Ticket seller', pools: ['u6first'], hi: 'If you want a ticket, you will have to answer my questions!'},
+   {id: 'popcorn', x: 19, y: 7, look: 'staff2', name: 'Popcorn seller', pools: ['u6second'], hi: 'If I had a million francs, I would eat popcorn every day! Dream with me!'},
+   {id: 'usher', x: 5, y: 5, look: 'staff', name: 'Usher', pools: ['u6mix'], hi: 'Real or a dream? Only clever people get into Saal 1!'},
+   {id: 'security', x: 9, y: 11, look: 'guard', name: 'Security', pools: ['u6fix'], hi: 'Stop! These sentences are broken. Fix them!'},
+   {id: 'fan', x: 19, y: 2, look: 'friend2', name: 'Film fan', pools: ['u6voc'], hi: 'I love science fiction films! Do you know these words?'},
+   {id: 'boss_maxx', x: 12, y: 2, look: 'boss', name: 'Cinema boss', boss: true}],
+  objects: [{x: 5, y: 14, type: 'travel'}, {x: 3, y: 10, type: 'arcade'}, {x: 4, y: 10, type: 'arcade'}, {x: 5, y: 10, type: 'wd'},
+            {x: 17, y: 10, type: 'shop'}, {x: 18, y: 10, type: 'shop'}, {x: 19, y: 10, type: 'shop'}, {x: 20, y: 10, type: 'shop'}],
+  arcadePools: ['u6mix', 'u6first', 'u6second'], wdPools: ['u6voc'], shop: ['voucher'],
+  boss: {quests: 4, next: 'emmen', text: 'The bus to Emmen Center is unlocked! Go to the bus stop outside.'}},
+
+ {id: 'emmen', name: 'Emmen Center', sub: 'Emmen · Unit 5 + Oliver Twist', spawn: [12, 13],
+  rows: [
+  'WWWWWWWWWWWWWWWWWWWWWWWW',
+  'WSSSFFSSSFFSSSFFSSSFFSSW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFPFFFFFFFXXFFFFFFFPFFW',
+  'WFFFFFFFFFFXXFFFFFFFFFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFFFEEEFFFFFFFFFAAAFFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFSSSFFFFFFFFFFFFFSSSSFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WGGGGGGGGGGDDGGGGGGGGGGW',
+  ',,,,,,,,,,,,,,,,,,,,,,,,',
+  ',,,,,Z,,,,,,,,,,,,,,,Q,,',
+  '===============RRRRRRRRR'],
+  signs: [{x: 12, y: 12, t: 'EMMEN CENTER', big: true, out: true}, {x: 2, y: 1, t: 'BOOKS'}, {x: 7, y: 1, t: 'CAFÉ'}, {x: 12, y: 1, t: 'TOYS'},
+          {x: 17, y: 1, t: 'KIOSK'}, {x: 21.5, y: 1, t: 'LOST+FOUND'}, {x: 3, y: 9, t: 'XMAS MARKET'}, {x: 19.5, y: 9, t: 'GIFT SHOP'},
+          {x: 18, y: 7, t: 'GAMING ZONE'}, {x: 6, y: 7, t: 'ESCALATOR'}, {x: 5, y: 14, t: 'BUS'}, {x: 21, y: 14, t: 'TRAIN'}],
+  npcs: [
+   {id: 'bookseller', x: 2, y: 2, look: 'staff', name: 'Bookseller', pools: ['u5book'], hi: 'We sell “Oliver Twist”! Do you remember the story?'},
+   {id: 'barista', x: 7, y: 2, look: 'staff2', name: 'Barista', pools: ['u5pc'], hi: 'What were you doing when I called you? Let’s practise the past continuous!'},
+   {id: 'toys', x: 12, y: 2, look: 'staff', name: 'Toy seller', pools: ['u5fix'], hi: 'Oh no, the sentences on my boxes are full of mistakes!'},
+   {id: 'kiosk', x: 17, y: 2, look: 'old', name: 'Kiosk man', pools: ['u5verbs'], hi: 'Irregular verbs! Past simple and past participle, please!'},
+   {id: 'lost', x: 21, y: 2, look: 'guard', name: 'Lost and found', pools: ['u5qn'], hi: 'Did you lose something? Answer my questions first!'},
+   {id: 'market', x: 3, y: 10, look: 'old', name: 'Market woman', pools: ['u5voc'], hi: 'Christmas carols, candles and bread! Do you know these words?'},
+   {id: 'santa', x: 13, y: 6, look: 'santa', name: 'Santa', pools: ['u5ps'], hi: 'Ho ho ho! What did you do last year? Past simple, please!'},
+   {id: 'escalator', x: 6, y: 8, look: 'staff2', name: 'Technician', pools: ['u5mix'], hi: 'The escalator was working when suddenly it stopped … Help me!'},
+   {id: 'boss_emmen', x: 12, y: 8, look: 'boss', name: 'Center manager', boss: true}],
+  objects: [{x: 5, y: 14, type: 'travel'}, {x: 21, y: 14, type: 'travel'}, {x: 17, y: 7, type: 'arcade'}, {x: 18, y: 7, type: 'arcade'}, {x: 19, y: 7, type: 'wd'},
+            {x: 18, y: 9, type: 'shop'}, {x: 19, y: 9, type: 'shop'}, {x: 20, y: 9, type: 'shop'}, {x: 21, y: 9, type: 'shop'}],
+  arcadePools: ['u5mix', 'u5book'], wdPools: ['u5voc', 'u5verbs'], shop: ['book', 'candle'],
+  boss: {quests: 5, next: 'mall', text: 'The S-Bahn to the Mall of Switzerland (Ebikon) is unlocked! Go to the train platform.'}},
+
+ {id: 'mall', name: 'Mall of Switzerland', sub: 'Ebikon · Everything mixed', spawn: [12, 13],
+  rows: [
+  'WWWWWWWWWWWWWWWWWWWWWWWW',
+  'WSSSFFSSSFFFFFFSSSFFSSSW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFPFFFFF~~~~~~FFFFFPFFW',
+  'WFFFFFFFF~~~~~~FFFFFFFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFAAAFFFFFFXFFFFFFFFFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFBBFFFFFFFFFFFFFFSSSSFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WFFFFFFFFFFFFFFFFFFFFFFW',
+  'WGGGGGGGGGGDDGGGGGGGGGGW',
+  ',,,,,,,,,,,,,,,,,,,,,,,,',
+  ',,,,,,,,,,,,,,,,,,,,,Q,,',
+  '===============RRRRRRRRR'],
+  signs: [{x: 12, y: 12, t: 'MALL OF SWITZERLAND', big: true, out: true}, {x: 2, y: 1, t: 'ELECTRONICS'}, {x: 7, y: 1, t: 'SPORTS'}, {x: 16, y: 1, t: 'FASHION'},
+          {x: 21, y: 1, t: 'MUSIC + BOOKS'}, {x: 4, y: 7, t: 'GAMING ZONE'}, {x: 2.5, y: 9, t: 'FOOD COURT'}, {x: 19.5, y: 9, t: 'CHECKOUT'}, {x: 21, y: 14, t: 'TRAIN'}],
+  npcs: [
+   {id: 'electro', x: 2, y: 2, look: 'staff', name: 'Electronics seller', pools: ['u6second', 'u5pc'], hi: 'If I sold you headphones, would you answer my questions?'},
+   {id: 'sports', x: 7, y: 2, look: 'staff2', name: 'Sports seller', pools: ['u6first', 'u5ps'], hi: 'If you answer well, you will get the best sneakers!'},
+   {id: 'fashion', x: 16, y: 2, look: 'staff', name: 'Fashion seller', pools: ['u6mix', 'u5mix'], hi: 'Mix and match – like grammar! Are you ready?'},
+   {id: 'music', x: 21, y: 2, look: 'old', name: 'Music + books', pools: ['u5book', 'u6voc'], hi: 'Books and words – my favourite things!'},
+   {id: 'food', x: 4, y: 10, look: 'staff2', name: 'Food court cook', pools: ['u5voc', 'u6voc'], hi: 'Sausage, bread, porridge … Do you know the words?'},
+   {id: 'info', x: 12, y: 9, look: 'guard', name: 'Info desk', pools: ['u5qn', 'u5fix', 'u6fix'], hi: 'Questions and mistakes – that’s my job!'},
+   {id: 'elf', x: 14, y: 7, look: 'santa', name: 'Christmas elf', pools: ['u5verbs'], hi: 'Santa forgot his verbs! Can you help?'}],
+  objects: [{x: 21, y: 14, type: 'travel'}, {x: 3, y: 7, type: 'arcade'}, {x: 4, y: 7, type: 'arcade'}, {x: 5, y: 7, type: 'wd'},
+            {x: 1, y: 1, type: 'shop'}, {x: 2, y: 1, type: 'shop'}, {x: 3, y: 1, type: 'shop'}, {x: 6, y: 1, type: 'shop'}, {x: 7, y: 1, type: 'shop'}, {x: 8, y: 1, type: 'shop'},
+            {x: 18, y: 9, type: 'checkout'}, {x: 19, y: 9, type: 'checkout'}, {x: 20, y: 9, type: 'checkout'}, {x: 21, y: 9, type: 'checkout'}],
+  arcadePools: ['u6mix', 'u5mix', 'u5book'], wdPools: ['u5voc', 'u6voc', 'u5verbs'], shop: ['headphones', 'sneakers'],
+  boss: {quests: 4, final: true}}
+];
+const GIFTS = {
+  voucher: {name: 'Cinema voucher', for: 'your best friend', price: 30, icon: '🎟️'},
+  book: {name: 'Book “Oliver Twist”', for: 'Dad', price: 30, icon: '📖'},
+  candle: {name: 'Christmas candle', for: 'Mum', price: 20, icon: '🕯️'},
+  headphones: {name: 'Headphones', for: 'your sister / brother', price: 50, icon: '🎧'},
+  sneakers: {name: 'Sneakers', for: 'you!', price: 60, icon: '👟'}};
+// travel routes: [from, to, vehicle, minigame pool]
+const ROUTES = [['home', 'maxx', 'car'], ['maxx', 'emmen', 'bus'], ['emmen', 'mall', 'train']];
+const PASS = {tank: 6, wd: 12}; // minimum scores at the machines before the level boss
+const LOOKS = { // shirt, trousers, skin, hair
+  mum: ['#c0392b', '#34495e', '#f1c7a5', '#6b3e26'], friend: ['#2980b9', '#2c3e50', '#e0ac69', '#222'], friend2: ['#8e44ad', '#2c3e50', '#f1c7a5', '#d4a017'],
+  staff: ['#16a085', '#2c3e50', '#f1c7a5', '#3b2314'], staff2: ['#d35400', '#2c3e50', '#c68642', '#111'], guard: ['#2c3e50', '#1b2631', '#e0ac69', '#111'],
+  old: ['#7f8c8d', '#4d5656', '#f1c7a5', '#ddd'], santa: ['#c0392b', '#c0392b', '#f1c7a5', '#fff'], boss: ['#212121', '#212121', '#e0ac69', '#555']};
+
+/* ===== CHRISTMAS SHOPPING MISSION – shared core ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const IN_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const API_URL = (window.API_URL || '').trim();
+const HAS_GAS = IN_GAS || !!API_URL;
+const gas = (fn, ...args) => IN_GAS
+  ? new Promise((ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[fn](...args))
+  : fetch(API_URL, {method: 'POST', body: JSON.stringify({fn, args})}).then(r => r.json());
+const APP = 'mall';
+const THEME = window.THEME || {bg: '#0e1726', fg: '#e8f0ff', acc: '#38d6f5', ok: '#2ecc71', no: '#ff6b6b', wall: '#2a3a5c', font: 'Arial'};
+
+/* ---------- question pools ---------- */
+const vocItems = (list, tag) => list.flatMap(([en, de, alts], i) => [
+  {k: 'voc', q: de, a: alts || [en], id: `${tag}t${i}`, en},
+  {k: 'vmc', q: de, c: en, list, id: `${tag}m${i}`}]);
+const flat = id => STATIONS.find(s => s.id === id).levels.flatMap(l => l.items);
+const POOLS = {
+  u5book: U5.book, u5verbs: U5.verbs, u5ps: U5.ps, u5pc: U5.pc, u5mix: U5.mix, u5qn: U5.qn, u5fix: U5.fix, u5voc: vocItems(VOCAB5, 'v5'),
+  u6first: flat('T'), u6second: flat('D'), u6mix: flat('C'), u6fix: flat('W'), u6voc: vocItems(VOCAB, 'v6')};
+const TOPIC = {u5book: 'Oliver Twist (book)', u5verbs: 'Irregular verbs', u5ps: 'Past simple', u5pc: 'Past continuous', u5mix: 'Past simple or continuous?',
+  u5qn: 'Questions & negatives', u5fix: 'Find the mistake (U5)', u5voc: 'Vocabulary Unit 5', u6first: 'First conditional', u6second: 'Second conditional',
+  u6mix: 'First or second?', u6fix: 'Find the mistake (U6)', u6voc: 'Vocabulary Unit 6'};
+Object.entries(POOLS).forEach(([p, items]) => items.forEach((it, i) => { it.pool = p; it.qid = p + ':' + (it.id || i); }));
+const ALL_ITEMS = {}; Object.values(POOLS).forEach(a => a.forEach(it => ALL_ITEMS[it.qid] = it));
+const draw = pools => pick(POOLS[pick(pools)]);
+
+function norm(s) {
+  s = String(s || '').toLowerCase().replace(/[’‘`´]/g, "'").replace(/[“”"]/g, '');
+  s = s.replace(/won't/g, 'will not').replace(/can't/g, 'can not').replace(/cannot/g, 'can not')
+       .replace(/n't/g, ' not').replace(/'ll/g, ' will').replace(/'d\b/g, ' would').replace(/'m/g, ' am').replace(/'re/g, ' are');
+  return s.replace(/[.,!?;:]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const same = (g, list) => list.some(x => norm(x) === norm(g));
+function solution(it) {
+  if (it.k === 'cls') return it.c + (it.c === 'First' ? ' – real' : ' – a dream');
+  if (it.k === 'mc' || it.k === 'vmc') return it.c;
+  if (it.k === 'fix' || it.k === 'voc') return it.a[0];
+  return it.a.map(g => g[0]).join(' … ');
+}
+const plain = it => String(it.q).replace(/<[^>]+>/g, '');
+function mcItems(pools) { // items usable as multiple choice (for Tank Battle)
+  const out = [];
+  pools.forEach(p => POOLS[p].forEach(it => {
+    if (it.k === 'mc') out.push({q: plain(it), o: it.o, c: it.c, src: it});
+    else if (it.k === 'cls') out.push({q: it.q + '  → first or second?', o: ['First', 'Second'], c: it.c, src: it});
+    else if (it.k === 'vmc') { const pool = it.list || VOCAB; out.push({q: it.q + ' = ?', o: shuffle([it.c].concat(shuffle(pool.filter(v => v[0] !== it.c)).slice(0, 2).map(v => v[0]))), c: it.c, src: it}); }
+    else if (!it.k && it.a.length === 1 && it.a[0].length) { // single gap → build options from same pool
+      const others = shuffle(POOLS[p].filter(x => !x.k && x.a.length === 1 && x.a[0][0] !== it.a[0][0])).slice(0, 2).map(x => x.a[0][0]);
+      out.push({q: plain(it), o: shuffle([it.a[0][0]].concat(others)), c: it.a[0][0], src: it});
+    }
+  }));
+  return out;
+}
+
+/* ---------- state ---------- */
+let USER = null, TPW = null, S = null;
+let FLAGS = {};
+const fresh = () => ({level: 'home', pos: {}, money: 0, quests: {}, unlocked: {home: 1}, seenUnlock: {}, gifts: {}, finished: false, stats: {}, wrong: {}, passed: {}, bosses: {},
+  best: {wd: 0, tank: 0}, look: {shirt: '#e67e22', hair: '#3b2314', skin: '#f1c7a5'}, min: 0, intro: false});
+let EVENTS = [], saveT = null, lastAct = Date.now();
+function scheduleSave(now) { if (!USER || USER.role !== 'student') return; clearTimeout(saveT); saveT = setTimeout(flush, now ? 10 : 2000); }
+async function flush() {
+  if (!USER || USER.role !== 'student' || !HAS_GAS) return;
+  const ev = EVENTS; EVENTS = [];
+  try { const r = await gas('apiSave', USER.code, USER.token, JSON.stringify(S), ev, APP); if (r && r.error) throw r.error; } catch (e) { EVENTS = ev.concat(EVENTS); }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+['keydown', 'pointerdown'].forEach(t => document.addEventListener(t, () => lastAct = Date.now()));
+setInterval(() => { if (S && USER && USER.role === 'student' && !document.hidden && Date.now() - lastAct < 120000) { S.min++; scheduleSave(); } }, 60000);
+function logAnswer(it, ok, given, prefix) {
+  const pool = it.pool || (it.src && it.src.pool) || '?';
+  S.stats[pool] = S.stats[pool] || [0, 0]; S.stats[pool][ok ? 0 : 1]++;
+  const qid = it.qid || (it.src && it.src.qid);
+  if (qid) { if (ok) delete S.wrong[qid]; else S.wrong[qid] = {ans: String(given).slice(0, 100), t: Date.now()}; }
+  EVENTS.push({t: Date.now(), st: (prefix || 'M:') + pool, id: qid || '', ok, ans: given});
+}
+
+/* ---------- level helpers ---------- */
+const LV = id => LEVELS.find(l => l.id === id);
+const levelQuests = id => LV(id).npcs.filter(n => !n.boss && S.quests[n.id]).length;
+const questTotal = id => LV(id).npcs.filter(n => !n.boss).length;
+const passed = (id, k) => ((S.passed[id] || {})[k] || 0);
+function reqs(id) { const b = LV(id).boss; return [
+  {t: 'Quests solved', have: levelQuests(id), need: b.quests},
+  {t: 'Tank Battle (gaming zone)', have: passed(id, 'tank'), need: PASS.tank, of: 8},
+  {t: 'Word Defense (gaming zone)', have: passed(id, 'wd'), need: PASS.wd, of: 15}]; }
+const reqOk = id => FLAGS.finale && id === 'mall' || reqs(id).every(r => r.have >= r.need);
+const levelIndex = id => LEVELS.findIndex(l => l.id === id);
+function checkUnlock() {
+  const l = LV(S.level), i = levelIndex(S.level), next = LEVELS[i + 1];
+  if (!next || !l.unlock || S.unlocked[next.id]) return;  // only Rothenburg works with quests; the centres use their boss
+  if (levelQuests(l.id) >= l.unlock.quests) { S.unlocked[next.id] = 1; scheduleSave(true); setTimeout(() => board('🎉 NEW!', l.unlock.text), 400); }
+}
+
+/* ---------- HUD ---------- */
+function hud() {
+  if (!S) return;
+  const l = LV(S.level);
+  $('#hLevel').textContent = l.name;
+  $('#hMoney').textContent = 'CHF ' + S.money;
+  $('#hGifts').textContent = '🎁 ' + Object.keys(S.gifts).length + '/5';
+  const need = l.unlock ? `${Math.min(levelQuests(l.id), l.unlock.quests)}/${l.unlock.quests} ★` : `${levelQuests(l.id)}/${questTotal(l.id)} ★`;
+  $('#hQuests').textContent = need;
+}
+
+/* ---------- overlays ---------- */
+let busy = false, dlgQueue = null;
+function say(name, lines, done) { busy = true; dlgQueue = {name, lines: lines.slice(), done}; nextLine(); }
+function nextLine() {
+  const d = dlgQueue; if (!d) return;
+  if (!d.lines.length) { $('#dlg').classList.add('hidden'); dlgQueue = null; busy = false; d.done && d.done(); return; }
+  const t = d.lines.shift();
+  $('#dlg').innerHTML = (d.name ? `<span class="nm">${esc(d.name)}</span>` : '') + `<div>${esc(t)}</div><span class="more">▼</span>`;
+  $('#dlg').classList.remove('hidden');
+}
+document.addEventListener('DOMContentLoaded', () => {});
+function panel(html) { busy = true; const P = $('#panel'); P.innerHTML = html; P.classList.remove('hidden'); return P; }
+function closePanel() { $('#panel').classList.add('hidden'); busy = false; }
+function board(title, text, done) {
+  const P = panel(`<div class="board"><div class="bt">${esc(title)}</div><div class="bx">${esc(text)}</div><button class="btn" id="bok">OK ▶</button></div>`);
+  $('#bok').focus(); $('#bok').onclick = () => { closePanel(); done && done(); };
+}
+
+/* ---------- ask a question ---------- */
+function ask(it, opts) {
+  window.__lastAsk = it;
+  const k = it.k || 'gap';
+  let body = '';
+  if (k === 'gap') { let n = 0; body = `<div class="q">${it.q.replace(/___/g, () => `<input type="text" data-g="${n++}" autocomplete="off" autocapitalize="off" spellcheck="false">`)}</div>`; }
+  else if (k === 'voc') body = `<div>What’s the English word?</div><div class="de">${esc(it.q)}</div><div class="q"><input type="text" data-g="0" style="width:260px" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`;
+  else if (k === 'fix') body = `<div>One mistake! Write the correct sentence.</div><div class="q wrong">${esc(it.q)}</div><textarea spellcheck="false">${esc(it.q.replace(/’/g, "'"))}</textarea>`;
+  else {
+    let o;
+    if (k === 'cls') { o = ['First', 'Second']; body = `<div class="q">${esc(it.q)}</div><div>Real (first) or a dream (second)?</div>`; }
+    else if (k === 'mc') { o = shuffle(it.o); body = `<div class="q">${esc(it.q).replace('___', '_____')}</div>`; }
+    else { const pool = it.list || VOCAB; o = shuffle([it.c].concat(shuffle(pool.filter(v => v[0] !== it.c)).slice(0, 3).map(v => v[0]))); body = `<div>What’s the English word?</div><div class="de">${esc(it.q)}</div>`; }
+    body += `<div class="opts">${o.map(x => `<button class="btn alt opt" data-o="${esc(x)}">${k === 'cls' ? (x === 'First' ? 'First – real' : 'Second – a dream') : esc(x)}</button>`).join('')}</div>`;
+  }
+  const typed = !['cls', 'mc', 'vmc'].includes(k);
+  const P = panel(`<div class="qt">${esc(opts.title || '')}</div><div class="topic">${esc(TOPIC[it.pool] || '')}</div>${opts.sub || ''}${body}
+    <div class="fb" id="qfb"></div><div class="opts">${typed ? '<button class="btn" id="qok">OK ▶</button>' : ''}</div>`);
+  const ins = [...P.querySelectorAll('input[data-g]')], ta = P.querySelector('textarea');
+  setTimeout(() => (ins[0] || ta || P.querySelector('.opt')).focus(), 30);
+  let fin = false;
+  const finish = (ok, given) => {
+    if (fin) return; fin = true;
+    logAnswer(it, ok, given); scheduleSave();
+    $('#qfb').innerHTML = ok ? '✔ Correct!' : `✘ Solution: <b>${esc(solution(it))}</b>`;
+    $('#qfb').className = 'fb ' + (ok ? 'ok' : 'no');
+    P.querySelectorAll('button.opt,#qok').forEach(b => b.disabled = true); P.querySelectorAll('input,textarea').forEach(i => i.disabled = true);
+    const nb = document.createElement('button'); nb.className = 'btn'; nb.textContent = 'Continue ▶'; nb.id = 'qnext'; $('#qfb').after(nb); nb.focus();
+    nb.onclick = () => { closePanel(); opts.onResult(ok); };
+  };
+  if (typed) {
+    const groups = k === 'gap' ? it.a : [it.a];
+    const go = () => {
+      if (ta) { if (!ta.value.trim()) return; const ok = same(ta.value, it.a); ta.classList.add(ok ? 'ok' : 'no'); return finish(ok, ta.value); }
+      if (ins.some(i => !i.value.trim())) { $('#qfb').textContent = 'Please fill in all gaps.'; return; }
+      let ok = true; ins.forEach((i, n) => { const g = same(i.value, groups[n]); i.classList.add(g ? 'ok' : 'no'); ok = ok && g; });
+      finish(ok, ins.map(i => i.value).join(' | '));
+    };
+    $('#qok').onclick = go;
+    P.querySelectorAll('input,textarea').forEach(i => i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  } else {
+    P.querySelectorAll('.opt').forEach(b => b.onclick = () => { const ok = b.dataset.o === it.c; b.classList.add(ok ? 'ok' : 'no');
+      if (!ok) P.querySelectorAll('.opt').forEach(x => { if (x.dataset.o === it.c) x.classList.add('ok'); }); finish(ok, b.dataset.o); });
+  }
+}
+function series(pools, n, title, cb) {
+  let i = 0, right = 0;
+  const next = () => { if (i >= n) return cb(right); i++;
+    ask(draw(pools), {title: `${title} (${i}/${n})`, onResult: ok => { if (ok) { right++; gain(5); } next(); }}); };
+  next();
+}
+function gain(n) { S.money = Math.max(0, S.money + n); hud(); }
+
+/* ---------- interactions (called by renderer) ---------- */
+function interact(t) {
+  if (busy || !S) return;
+  if (t.type === 'npc') return talk(t.npc);
+  const o = t.obj;
+  if (o.type === 'travel') return travelMenu();
+  if (o.type === 'arcade') return arcade();
+  if (o.type === 'wd') return wdMachine();
+  if (o.type === 'shop') return shop();
+  if (o.type === 'checkout') return checkout();
+}
+function talk(n) {
+  if (n.boss) return bossTalk(n);
+  if (n.intro && !S.quests[n.id]) {
+    return say(n.name, [n.hi, 'Here is your shopping list: 5 presents – for me, Dad, your sister or brother, your best friend … and one for you!',
+      'You’ll find them in the Kino Center Maxx, the Emmen Center and the Mall of Switzerland.', 'But you need money! Help people with their English and they will pay you.',
+      'Let’s start: answer 3 questions right!'], () => questRun(n));
+  }
+  if (!S.quests[n.id]) return say(n.name, [n.hi, 'Answer 3 questions right in a row – then I’ll pay you CHF 15!'], () => questRun(n));
+  say(n.name, ['Hi again! One more question for CHF 2?'], () => ask(draw(n.pools), {title: n.name, onResult: ok => { if (ok) gain(2); scheduleSave(); }}));
+}
+function questRun(n) {
+  series(n.pools, 3, n.name, right => {
+    if (right === 3) { S.quests[n.id] = 1; gain(15); hud(); scheduleSave(); say(n.name, ['Perfect – all 3 right! Here are CHF 15. 💰'], checkUnlock); }
+    else say(n.name, [`${right} of 3 right. Come back and try again!`]);
+  });
+}
+function travelMenu() {
+  const here = S.level, opts = [];
+  ROUTES.forEach(([a, b, v]) => { if (a === here) opts.push({to: b, v, fwd: true}); if (b === here) opts.push({to: a, v: v === 'car' ? 'car' : v, fwd: false}); });
+  const icon = v => ({car: '🚗', bus: '🚌', train: '🚆'}[v]);
+  const lockMsg = here === 'home' ? `Help Mum and Luca first (${levelQuests(here)}/2 ★).` : `Beat the ${(LV(here).npcs.find(n => n.boss) || {}).name || 'boss'} first!`;
+  const P = panel(`<div class="qt">${here === 'home' ? '🚗 Mum’s car' : '🚌 🚆 Travel'}</div><div>Where do you want to go?</div>
+    <div class="opts col">${opts.map((o, i) => { const ok = S.unlocked[o.to]; return `<button class="btn ${ok ? '' : 'alt'}" data-i="${i}" ${ok ? '' : 'disabled'}>${icon(o.v)} ${esc(LV(o.to).name)} ${ok ? '' : '🔒'}</button>`; }).join('')}</div>
+    ${opts.some(o => !S.unlocked[o.to]) ? `<div class="hint">🔒 ${esc(lockMsg)}</div>` : ''}
+    <button class="btn alt" id="tx">Stay here</button>`);
+  $('#tx').onclick = closePanel;
+  P.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const o = opts[+b.dataset.i]; closePanel(); travel(o); });
+}
+function travel(o) {
+  const arrive = () => { S.level = o.to; delete S.pos[o.to]; if (S.pos3) delete S.pos3[o.to]; scheduleSave(true); hud(); R.setLevel(o.to);
+    say('', [`Welcome to the ${LV(o.to).name}!`].concat(!S.seenUnlock[o.to] ? [LV(o.to).sub] : []), () => { S.seenUnlock[o.to] = 1; }); };
+  if (!o.fwd) return arrive();
+  travelAnim(o.v, LV(S.level).name, LV(o.to).name, arrive);
+}
+/* ---- travel animation (car / bus / S-Bahn) ---- */
+function travelAnim(v, from, to, done) {
+  busy = true;
+  const M = $('#mg'); M.classList.remove('hidden');
+  const label = {car: 'Mum drives you', bus: 'By bus', train: 'By S-Bahn'}[v];
+  M.innerHTML = `<div class="mgtop"><span>${{car: '🚗', bus: '🚌', train: '🚆'}[v]} ${esc(label)}</span><span>${esc(from)} → ${esc(to)}</span><button class="btn alt" id="tvskip">Skip ▶</button></div><canvas id="tvc" width="640" height="360"></canvas>`;
+  const cv = $('#tvc'), g = cv.getContext('2d'), W = 640, H = 360, D = 6500, t0 = performance.now();
+  const hills = Array.from({length: 8}, (_, i) => ({x: i * 120, h: 40 + Math.random() * 50}));
+  const houses = Array.from({length: 10}, (_, i) => ({x: i * 150 + Math.random() * 60, w: 50 + Math.random() * 40, h: 40 + Math.random() * 50, c: pick(['#d7ccc8', '#ffccbc', '#cfd8dc', '#fff9c4'])}));
+  const flakes = Array.from({length: 70}, () => ({x: Math.random() * W, y: Math.random() * H, s: 1 + Math.random() * 2}));
+  let over = false;
+  const vehicle = (x, y, t) => {
+    const bob = Math.sin(t / 90) * 1.5;
+    if (v === 'car') { g.fillStyle = '#c62828'; g.fillRect(x, y - 28 + bob, 110, 26); g.fillRect(x + 22, y - 48 + bob, 60, 22); g.fillStyle = '#b3e5fc'; g.fillRect(x + 28, y - 44 + bob, 22, 15); g.fillRect(x + 54, y - 44 + bob, 22, 15); g.fillStyle = '#fdd835'; g.fillRect(x + 104, y - 22 + bob, 6, 6); }
+    if (v === 'bus') { g.fillStyle = '#1565c0'; g.fillRect(x, y - 62 + bob, 190, 58); g.fillStyle = '#b3e5fc'; for (let i = 0; i < 6; i++) g.fillRect(x + 10 + i * 29, y - 54 + bob, 22, 20); g.fillStyle = '#fff'; g.font = 'bold 13px Arial'; g.fillText('VBL', x + 150, y - 14 + bob); }
+    if (v === 'train') { for (let c = 0; c < 2; c++) { const cx = x + c * 175; g.fillStyle = '#e53935'; g.fillRect(cx, y - 64 + bob, 170, 60); g.fillStyle = '#eceff1'; g.fillRect(cx, y - 30 + bob, 170, 8); g.fillStyle = '#b3e5fc'; for (let i = 0; i < 5; i++) g.fillRect(cx + 10 + i * 31, y - 56 + bob, 22, 18); }
+      g.fillStyle = '#fff'; g.font = 'bold 13px Arial'; g.fillText('S1', x + 320, y - 40 + bob); }
+    g.fillStyle = '#212121'; const n = v === 'train' ? 6 : v === 'bus' ? 3 : 2, len = v === 'train' ? 345 : v === 'bus' ? 190 : 110;
+    for (let i = 0; i < n; i++) { g.beginPath(); g.arc(x + 20 + i * (len - 40) / (n - 1), y - 2, 10, 0, 7); g.fill(); }
+  };
+  const loop = now => {
+    if (over) return;
+    const t = now - t0, k = Math.min(1, t / D), sp = t * .25;
+    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#5c8fc9'); sky.addColorStop(1, '#cfe3f5'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#eef3f8'; hills.forEach(h => { const x = ((h.x - sp * .2) % 960 + 960) % 960 - 120; g.beginPath(); g.ellipse(x, 240, 110, h.h, 0, Math.PI, 0); g.fill(); });
+    houses.forEach(hh => { const x = ((hh.x - sp * .55) % 1500 + 1500) % 1500 - 150; g.fillStyle = hh.c; g.fillRect(x, 250 - hh.h, hh.w, hh.h); g.fillStyle = '#8d6e63'; g.beginPath(); g.moveTo(x - 5, 250 - hh.h); g.lineTo(x + hh.w / 2, 230 - hh.h); g.lineTo(x + hh.w + 5, 250 - hh.h); g.fill(); g.fillStyle = '#4fc3f7'; g.fillRect(x + 8, 262 - hh.h, 12, 12); });
+    g.fillStyle = '#9e9e9e'; g.fillRect(0, 250, W, 110);
+    if (v === 'train') { g.fillStyle = '#6d4c41'; for (let x = -((sp) % 30); x < W; x += 30) g.fillRect(x, 300, 14, 10); g.fillStyle = '#757575'; g.fillRect(0, 298, W, 4); g.fillRect(0, 308, W, 4); }
+    else { g.fillStyle = '#455a64'; g.fillRect(0, 270, W, 60); g.fillStyle = '#eceff1'; for (let x = -((sp) % 80); x < W; x += 80) g.fillRect(x, 298, 40, 5); }
+    vehicle(v === 'train' ? 120 : 220, v === 'train' ? 298 : 300, t);
+    g.fillStyle = '#fff'; flakes.forEach(f => { f.y += f.s * .8; f.x -= f.s * 1.5; if (f.y > H) f.y = 0; if (f.x < 0) f.x = W; g.fillRect(f.x, f.y, f.s + 1, f.s + 1); });
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(20, 20, W - 40, 44); g.fillStyle = '#fff'; g.font = 'bold 18px Arial'; g.textAlign = 'left'; g.fillText(from, 34, 48); g.textAlign = 'right'; g.fillText(to, W - 34, 48);
+    g.fillStyle = '#ffd54f'; g.fillRect(34, 56, (W - 68) * k, 4); g.textAlign = 'left';
+    if (k >= 1) return finish();
+    requestAnimationFrame(loop);
+  };
+  const finish = () => { if (over) return; over = true; M.classList.add('hidden'); M.innerHTML = ''; busy = false; done(); };
+  $('#tvskip').onclick = finish;
+  requestAnimationFrame(loop);
+}
+function bossTalk(n) {
+  const id = S.level, b = LV(id).boss;
+  if (S.bosses[id]) return say(n.name, [b.next ? `You beat me already! ${LV(b.next).name} is waiting for you.` : 'Well done!']);
+  if (!reqOk(id)) {
+    const rs = reqs(id);
+    const P = panel(`<div class="board"><div class="bt">${esc(n.name)}</div><div class="bx">Before you can challenge me, you need:</div>
+      <div class="list" style="text-align:left;display:inline-block">${rs.map(r => `<div>${r.have >= r.need ? '✅' : '⬜'} ${esc(r.t)}: <b>${r.have}${r.of ? '/' + r.of : ''}</b> (need ${r.need}${r.of ? '/' + r.of : ''})</div>`).join('')}</div>
+      <div><button class="btn" id="bok">OK ▶</button></div></div>`);
+    $('#bok').onclick = closePanel; $('#bok').focus(); return;
+  }
+  const pools = [...new Set(LV(id).npcs.filter(x => !x.boss).flatMap(x => x.pools))];
+  say(n.name, ['So you think you’re ready? Answer 8 questions – at least 6 must be right!'], () => {
+    let i = 0, right = 0;
+    const next = () => { if (i >= 8) return end(); i++; ask(draw(pools), {title: `⚔ ${n.name} (${i}/8)`, sub: `<div class="bar"><i style="width:${i / 8 * 100}%"></i></div>`, onResult: ok => { if (ok) right++; next(); }}); };
+    const end = () => {
+      if (right >= 6) { S.bosses[id] = 1; S.unlocked[b.next] = 1; gain(20); scheduleSave(true); board('🏆 YOU WON!', `${right}/8 right! ${b.text}`); }
+      else say(n.name, [`${right}/8 right. Not enough! Practise more and come back.`]);
+    };
+    next();
+  });
+}
+function wdMachine() {
+  const l = LV(S.level);
+  say('Gaming Zone', ['WORD DEFENSE! 📱 Words fly to the core. Type the English word and press ENTER before they arrive.', `You need ${PASS.wd}/15 for the boss. Every word: CHF 1.`],
+    () => wordDefense({pools: l.wdPools || ['u6voc'], title: l.name, onEnd: score => { S.passed[S.level] = S.passed[S.level] || {}; S.passed[S.level].wd = Math.max(passed(S.level, 'wd'), score); scheduleSave(true); }}));
+}
+function arcade() {
+  const l = LV(S.level);
+  say('Gaming Zone', ['TANK BATTLE! 🎮 Shoot the tank with the RIGHT answer.', `Arrow keys = drive · SPACE = shoot. You need ${PASS.tank}/8 for the boss. Every right answer: CHF 5.`],
+    () => tankBattle({pools: l.arcadePools || ['u6mix'], onEnd: right => { S.passed[S.level] = S.passed[S.level] || {}; S.passed[S.level].tank = Math.max(passed(S.level, 'tank'), right); scheduleSave(true); }}));
+}
+function shop() {
+  const l = LV(S.level);
+  const render = msg => {
+    const P = panel(`<div class="qt">🛍️ Gift shop – ${esc(l.name)}</div><div>You have <b>CHF ${S.money}</b>.</div>
+      <div class="opts col">${(l.shop || []).map(g => { const G = GIFTS[g], have = S.gifts[g]; return `<button class="btn ${have ? 'alt' : ''}" data-g="${g}" ${have || S.money < G.price ? 'disabled' : ''}>${G.icon} ${esc(G.name)} for ${esc(G.for)} – CHF ${G.price} ${have ? '✔' : ''}</button>`; }).join('')}</div>
+      <div class="fb">${msg || 'Which present do you want to buy?'}</div><button class="btn alt" id="sx">Leave</button>`);
+    P.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const G = GIFTS[b.dataset.g]; S.money -= G.price; S.gifts[b.dataset.g] = 1; hud(); scheduleSave(true); render(`${G.icon} You bought: ${G.name}! Thank you!`); });
+    $('#sx').onclick = closePanel;
+  };
+  render();
+}
+function checkout() {
+  if (S.finished) return say('Cashier', ['Merry Christmas! You already have everything. 🎄']);
+  const n = Object.keys(S.gifts).length;
+  if (!FLAGS.finale && !reqOk('mall')) return bossTalk({name: 'Cashier', boss: true});
+  if (n < 5 && !FLAGS.finale) return say('Cashier', [`You have ${n}/5 presents. Come back when your shopping list is complete!`, 'Missing: ' + Object.keys(GIFTS).filter(g => !S.gifts[g]).map(g => GIFTS[g].name).join(', ') + '.']);
+  say('Cashier', ['Wow, it’s SO busy today! The queue is very long …', 'To get through the Christmas chaos, answer 8 mixed questions. At least 6 must be right!'], () => {
+    const pools = Object.keys(POOLS); let i = 0, right = 0;
+    const next = () => { if (i >= 8) return end(); i++; ask(draw(pools), {title: `🎄 Christmas queue (${i}/8)`, sub: `<div class="bar"><i style="width:${i / 8 * 100}%"></i></div>`, onResult: ok => { if (ok) right++; next(); }}); };
+    const end = () => {
+      if (right >= 6) { S.finished = true; gain(50); scheduleSave(true); finale(right); }
+      else say('Cashier', [`${right}/8 right. Not enough – the queue is still too long. Try again!`]);
+    };
+    next();
+  });
+}
+function finale(right) {
+  const P = panel(`<div class="board"><div class="bt">🎄 MERRY CHRISTMAS! 🎄</div>
+   <div class="bx">Well done, ${esc(USER.name.split(' ')[0])}! You found all presents:</div>
+   <div class="gifts">${Object.keys(GIFTS).map(g => `<div>${GIFTS[g].icon} ${esc(GIFTS[g].name)} <small>for ${esc(GIFTS[g].for)}</small></div>`).join('')}</div>
+   <div class="bx">Christmas queue: ${right}/8 · Money left: CHF ${S.money}</div><button class="btn" id="fx">Continue ▶</button></div>`);
+  $('#fx').onclick = closePanel;
+}
+function menu() {
+  if (busy || !S) return;
+  const rows = Object.keys(TOPIC).map(t => { const s = S.stats[t] || [0, 0]; return `<tr><td>${TOPIC[t]}</td><td>✔ ${s[0]}</td><td>✘ ${s[1]}</td></tr>`; }).join('');
+  const P = panel(`<div class="qt">☰ Menu</div>
+   <div class="list"><b>Shopping list</b>${Object.keys(GIFTS).map(g => `<div>${S.gifts[g] ? '✅' : '⬜'} ${GIFTS[g].icon} ${esc(GIFTS[g].name)} <small>for ${esc(GIFTS[g].for)}</small></div>`).join('')}</div>
+   <div class="list"><b>Places</b>${LEVELS.map(l => `<div>${S.unlocked[l.id] ? '🔓' : '🔒'} ${esc(l.name)} – ${levelQuests(l.id)}/${questTotal(l.id)} ★${l.boss ? ` · 🎮 ${passed(l.id, 'tank')}/8 · 📱 ${passed(l.id, 'wd')}/15${S.bosses[l.id] ? ' · 🏆' : ''}` : ''}</div>`).join('')}</div>
+   <div class="list"><b>Best scores</b><div>📱 Word Defense: ${S.best.wd} · 🎮 Tank Battle: ${S.best.tank}</div></div>
+   <table class="st">${rows}</table>
+   <div class="opts"><button class="btn" id="mx">Back ▶</button><button class="btn alt" id="mlook">Change my look</button><button class="btn alt" id="mhelp">How to play</button><button class="btn alt" id="mout">Log out</button></div>`);
+  $('#mx').onclick = closePanel;
+  $('#mhelp').onclick = () => { closePanel(); howTo(); };
+  $('#mlook').onclick = () => { closePanel(); lookEditor(); };
+  $('#mout').onclick = async () => { await flush(); location.reload(); };
+  $('#mx').focus();
+}
+function lookEditor(done) {
+  const C = {shirt: ['#e67e22', '#c0392b', '#27ae60', '#2980b9', '#8e44ad', '#f1c40f', '#ecf0f1', '#2c3e50'], hair: ['#3b2314', '#111111', '#d4a017', '#a0522d', '#bbbbbb', '#e74c3c'], skin: ['#f1c7a5', '#e0ac69', '#c68642', '#8d5524']};
+  const render = () => {
+    const P = panel(`<div class="qt">👕 Your look</div>${Object.entries(C).map(([k, list]) => `<div>${{shirt: 'Hoodie', hair: 'Hair', skin: 'Skin'}[k]}</div>
+      <div class="opts">${list.map(c => `<button class="sw ${S.look[k] === c ? 'on' : ''}" data-k="${k}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`).join('')}
+      <button class="btn" id="lx">Done ▶</button>`);
+    P.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.look[b.dataset.k] = b.dataset.c; R.updateLook && R.updateLook(); scheduleSave(); render(); });
+    $('#lx').onclick = () => { closePanel(); done && done(); };
+  };
+  render();
+}
+function howTo() {
+  say('How to play', R.controls.concat(['Talk to people and answer their questions. 3 right in a row = CHF 15.', 'Buy the presents in the gift shops.',
+    'In every centre: solve quests, pass TANK BATTLE (6/8) and WORD DEFENSE (12/15) in the gaming zone – then beat the boss to travel on.', 'When you have all 5 presents, go to the checkout in the Mall of Switzerland!',
+    'Press M for the menu (shopping list, scores, your look).']));
+}
+
+/* =========================================================
+   MINIGAME 1: WORD DEFENSE (typing)
+   ========================================================= */
+function wdItems(pools) {
+  return [].concat(...[].concat(pools).map(wdPool));
+}
+function wdPool(pool) {
+  if (pool === 'u5verbs') return U5.verbs.map(v => { const m = plain(v).match(/^(\S+) \((.+?)\)/); return {p: `${m[1]} → past?`, a: v.a[0], src: v}; });
+  return POOLS[pool].filter(it => it.k === 'voc').map(it => ({p: it.q, a: it.a, src: it}));
+}
+function wordDefense(opts) {
+  busy = true;
+  const M = $('#mg'); M.classList.remove('hidden');
+  M.innerHTML = `<div class="mgtop"><span>📱 WORD DEFENSE</span><span id="wdInfo"></span><span id="wdLives"></span></div><canvas id="wdc" width="640" height="420"></canvas>
+    <div class="mgbot"><input id="wdIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the English word … (Enter)"><span id="wdHint">${esc(opts.title)}</span></div>`;
+  const cv = $('#wdc'), g = cv.getContext('2d'), W = 640, H = 420, cxm = W / 2, cym = H / 2;
+  const items = shuffle(wdItems(opts.pools || opts.pool)); let qi = 0;
+  const total = 15; let spawned = 0, done = 0, score = 0, lives = 5, active = [], t0 = performance.now(), lastSpawn = -9999, over = false, fx = [];
+  const inp = $('#wdIn'); inp.focus();
+  const info = () => { $('#wdInfo').textContent = `${done}/${total} · ⭐ ${score}`; $('#wdLives').textContent = '♥'.repeat(lives) + '♡'.repeat(5 - lives); };
+  info();
+  const spawn = () => {
+    const it = items[qi++ % items.length], ang = Math.random() * Math.PI * 2, r = 380;
+    active.push({it, x: cxm + Math.cos(ang) * r, y: cym + Math.sin(ang) * r * .7, sp: 0.018 + spawned * 0.0016}); spawned++;
+  };
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key !== 'Enter') return;
+    const v = inp.value.trim(); if (!v) return;
+    let hit = active.filter(a => same(v, a.it.a)).sort((a, b) => Math.hypot(a.x - cxm, a.y - cym) - Math.hypot(b.x - cxm, b.y - cym))[0];
+    if (hit) { active = active.filter(a => a !== hit); score++; done++; fx.push({x: hit.x, y: hit.y, t: 0, ok: true}); logAnswer(hit.it.src, true, v, 'WD:'); }
+    else { inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 300); }
+    inp.value = ''; info();
+  });
+  const loop = now => {
+    if (over) return;
+    const el = now - t0;
+    if (spawned < total && now - lastSpawn > Math.max(1600, 3600 - spawned * 140)) { spawn(); lastSpawn = now; }
+    g.fillStyle = THEME.bg; g.fillRect(0, 0, W, H);
+    for (let r = 40; r < 400; r += 40) { g.strokeStyle = THEME.wall; g.beginPath(); g.ellipse(cxm, cym, r, r * .7, 0, 0, Math.PI * 2); g.stroke(); }
+    const pulse = 1 + Math.sin(el / 300) * .05;
+    g.save(); g.translate(cxm, cym); g.rotate(el / 3000); g.strokeStyle = THEME.acc; g.lineWidth = 3; g.beginPath();
+    for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI * 2; g.lineTo(Math.cos(a) * 34 * pulse, Math.sin(a) * 34 * pulse); } g.stroke(); g.restore();
+    g.fillStyle = THEME.acc; g.beginPath(); g.arc(cxm, cym, 6, 0, 7); g.fill();
+    active.forEach(a => {
+      const dx = cxm - a.x, dy = cym - a.y, d = Math.hypot(dx, dy);
+      a.x += dx / d * a.sp * 16; a.y += dy / d * a.sp * 16;
+      if (d < 40) { a.dead = true; lives--; done++; fx.push({x: a.x, y: a.y, t: 0, ok: false}); logAnswer(a.it.src, false, '(too slow)', 'WD:'); info(); }
+      g.font = `bold 15px ${THEME.font}`; const tw = g.measureText(a.it.p).width + 16;
+      g.fillStyle = THEME.wall; g.strokeStyle = THEME.acc; g.lineWidth = 1.5;
+      g.fillRect(a.x - tw / 2, a.y - 13, tw, 26); g.strokeRect(a.x - tw / 2, a.y - 13, tw, 26);
+      g.fillStyle = THEME.fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a.it.p, a.x, a.y + 1);
+    });
+    active = active.filter(a => !a.dead);
+    fx.forEach(f => { f.t += .05; g.strokeStyle = f.ok ? THEME.ok : THEME.no; g.globalAlpha = Math.max(0, 1 - f.t); g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, 10 + f.t * 50, 0, 7); g.stroke(); g.globalAlpha = 1; });
+    fx = fx.filter(f => f.t < 1);
+    if (lives <= 0 || (done >= total && !active.length)) return end();
+    requestAnimationFrame(loop);
+  };
+  const end = () => {
+    over = true; const earned = score + (score >= 12 ? 5 : 0);
+    S.best.wd = Math.max(S.best.wd, score); gain(earned); scheduleSave(true);
+    const passTxt = score >= PASS.wd ? '✅ Passed!' : `Need ${PASS.wd} for the boss.`;
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H); g.fillStyle = THEME.fg; g.textAlign = 'center'; g.font = `bold 28px ${THEME.font}`;
+    g.fillText(lives > 0 ? 'WELL DONE! 🎉' : 'GAME OVER', cxm, cym - 30); g.font = `18px ${THEME.font}`;
+    g.fillText(`${score}/15 words right · +CHF ${earned} · ${passTxt}`, cxm, cym + 10);
+    $('.mgbot').innerHTML = '<button class="btn" id="wdx">OK ▶</button>'; $('#wdx').focus();
+    $('#wdx').onclick = () => { M.classList.add('hidden'); M.innerHTML = ''; busy = false; opts.onEnd(earned); };
+  };
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   MINIGAME 2: TANK BATTLE (shoot the right answer)
+   ========================================================= */
+function tankBattle(opts) {
+  busy = true;
+  const M = $('#mg'); M.classList.remove('hidden');
+  M.innerHTML = `<div class="mgtop"><span>🎮 TANK BATTLE</span><span id="tbInfo"></span><span id="tbLives"></span></div><div class="tq" id="tbQ"></div>
+    <canvas id="tbc" width="416" height="320"></canvas><div class="mgbot"><span>Arrow keys / WASD = drive · SPACE = shoot</span><button class="btn alt" id="tbx">Quit</button></div>`;
+  const cv = $('#tbc'), g = cv.getContext('2d'), TS = 32, CW = 13, CH = 10;
+  const qs = shuffle(mcItems(opts.pools)).slice(0, 8); let qn = 0, right = 0, lives = 3, over = false;
+  let grid, player, enemies, bullets, fx, cur;
+  const keys = {};
+  const kd = e => { const k = e.key; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(k)) { e.preventDefault(); e.stopPropagation(); } keys[k.toLowerCase()] = true; if (k === ' ') shoot(); };
+  const ku = e => { keys[e.key.toLowerCase()] = false; };
+  document.addEventListener('keydown', kd, true); document.addEventListener('keyup', ku, true);
+  const info = () => { $('#tbInfo').textContent = `Question ${Math.min(qn + 1, qs.length)}/${qs.length} · ✔ ${right}`; $('#tbLives').textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives); };
+  const solid = (x, y) => x < 0 || y < 0 || x >= CW * TS || y >= CH * TS || grid[Math.floor(y / TS)][Math.floor(x / TS)] === 1;
+  const free = (x, y, s) => !solid(x - s, y - s) && !solid(x + s, y - s) && !solid(x - s, y + s) && !solid(x + s, y + s);
+  function setup() {
+    cur = qs[qn];
+    if (!cur) return finish();
+    grid = Array.from({length: CH}, (_, y) => Array.from({length: CW}, (_, x) => (y >= 2 && y <= 7 && x % 2 === 1 && Math.random() < .55) ? 1 : 0));
+    player = {x: 6.5 * TS, y: 9.5 * TS, dir: 'up'};
+    const spots = shuffle([0.5, 3.5, 6.5, 9.5, 12.5]);
+    enemies = shuffle(cur.o).slice(0, 4).map((o, i) => ({x: spots[i] * TS, y: 1.5 * TS, dir: 'down', label: o, t: 0}));
+    bullets = []; fx = fx || [];
+    $('#tbQ').textContent = cur.q; info();
+  }
+  const DV = {up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]};
+  function shoot() { if (over || !player || bullets.length > 1) return; const [dx, dy] = DV[player.dir]; bullets.push({x: player.x + dx * 14, y: player.y + dy * 14, dx: dx * 6, dy: dy * 6}); }
+  function drawTank(x, y, dir, col, label) {
+    g.save(); g.translate(x, y); g.rotate({up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2}[dir]);
+    g.fillStyle = THEME.wall; g.fillRect(-13, -12, 6, 24); g.fillRect(7, -12, 6, 24);
+    g.fillStyle = col; g.fillRect(-8, -9, 16, 18); g.fillRect(-2, -16, 4, 10); g.restore();
+    if (label) { g.font = `bold 12px ${THEME.font}`; const tw = g.measureText(label).width + 8; g.fillStyle = THEME.bg; g.globalAlpha = .85; g.fillRect(x - tw / 2, y - 30, tw, 15); g.globalAlpha = 1;
+      g.fillStyle = THEME.fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x, y - 22); }
+  }
+  function loop() {
+    if (over) return;
+    const [mx, my] = keys.arrowup || keys.w ? [0, -1] : keys.arrowdown || keys.s ? [0, 1] : keys.arrowleft || keys.a ? [-1, 0] : keys.arrowright || keys.d ? [1, 0] : [0, 0];
+    if (mx || my) { player.dir = mx ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up'); const nx = player.x + mx * 2.2, ny = player.y + my * 2.2; if (free(nx, ny, 12)) { player.x = nx; player.y = ny; } }
+    enemies.forEach(e => {
+      e.t--; if (e.t <= 0) { e.dir = pick(['down', 'down', 'left', 'right', 'up']); e.t = 40 + Math.random() * 60; }
+      const [dx, dy] = DV[e.dir], nx = e.x + dx * 1.1, ny = e.y + dy * 1.1;
+      if (free(nx, ny, 12) && Math.hypot(nx - player.x, ny - player.y) > 28) { e.x = nx; e.y = ny; } else e.t = 0;
+    });
+    bullets.forEach(b => {
+      b.x += b.dx; b.y += b.dy;
+      if (b.x < 0 || b.y < 0 || b.x > CW * TS || b.y > CH * TS) { b.dead = true; return; }
+      const gy = Math.floor(b.y / TS), gx = Math.floor(b.x / TS);
+      if (grid[gy] && grid[gy][gx] === 1) { grid[gy][gx] = 0; b.dead = true; fx.push({x: b.x, y: b.y, t: 0, c: THEME.acc}); return; }
+      const hit = enemies.find(e => Math.abs(e.x - b.x) < 14 && Math.abs(e.y - b.y) < 14);
+      if (hit) { b.dead = true; const ok = hit.label === cur.c; fx.push({x: hit.x, y: hit.y, t: 0, c: ok ? THEME.ok : THEME.no});
+        logAnswer(cur.src, ok, hit.label, 'TB:');
+        if (ok) { right++; gain(5); qn++; info(); setTimeout(setup, 500); enemies = []; }
+        else { lives--; enemies = enemies.filter(e => e !== hit); info(); if (lives <= 0) return finish(); }
+      }
+    });
+    bullets = bullets.filter(b => !b.dead);
+    g.fillStyle = THEME.bg; g.fillRect(0, 0, cv.width, cv.height);
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (grid[y][x]) {
+      g.fillStyle = '#a0522d'; g.fillRect(x * TS + 1, y * TS + 1, TS - 2, TS - 2); g.fillStyle = '#7a3e1f';
+      g.fillRect(x * TS + 1, y * TS + 10, TS - 2, 2); g.fillRect(x * TS + 1, y * TS + 21, TS - 2, 2); g.fillRect(x * TS + 15, y * TS + 1, 2, 9); g.fillRect(x * TS + 8, y * TS + 12, 2, 9); g.fillRect(x * TS + 22, y * TS + 23, 2, 8); }
+    enemies.forEach(e => drawTank(e.x, e.y, e.dir, '#c0392b', e.label));
+    drawTank(player.x, player.y, player.dir, THEME.ok);
+    g.fillStyle = THEME.fg; bullets.forEach(b => g.fillRect(b.x - 2, b.y - 2, 4, 4));
+    fx.forEach(f => { f.t += .06; g.strokeStyle = f.c; g.globalAlpha = Math.max(0, 1 - f.t); g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, 6 + f.t * 30, 0, 7); g.stroke(); g.globalAlpha = 1; });
+    fx = fx.filter(f => f.t < 1);
+    requestAnimationFrame(loop);
+  }
+  function finish() {
+    if (over) return; over = true;
+    document.removeEventListener('keydown', kd, true); document.removeEventListener('keyup', ku, true);
+    S.best.tank = Math.max(S.best.tank, right); scheduleSave(true);
+    g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = THEME.fg; g.textAlign = 'center'; g.font = `bold 26px ${THEME.font}`;
+    g.fillText(lives > 0 ? 'MISSION COMPLETE!' : 'GAME OVER', cv.width / 2, cv.height / 2 - 20); g.font = `17px ${THEME.font}`;
+    g.fillText(`${right}/8 right · +CHF ${right * 5} · ${right >= PASS.tank ? 'Passed! ✅' : 'Need ' + PASS.tank + ' for the boss'}`, cv.width / 2, cv.height / 2 + 15);
+    $('.mgbot').innerHTML = '<button class="btn" id="tbe">Back ▶</button>'; $('#tbe').focus();
+    $('#tbe').onclick = () => { M.classList.add('hidden'); M.innerHTML = ''; busy = false; opts.onEnd(right); };
+  }
+  $('#tbx').onclick = finish;
+  fx = []; setup(); requestAnimationFrame(loop);
+}
+
+/* ---------- login & start ---------- */
+let TMODE = false;
+const lgMsg = t => $('#lgMsg').textContent = t || '';
+function setMode(t) {
+  TMODE = t; lgMsg('');
+  $('#lgTitle').textContent = t ? 'Lehrerbereich' : 'Christmas Shopping Mission';
+  $('#lgPwLabel').textContent = t ? 'Passwort' : 'Password (your birthday: DDMMYY)';
+  $('#lgMode').textContent = t ? '← zurück' : 'Lehrerbereich';
+  $('#lgCode').value = ''; $('#lgPw').value = '';
+}
+function start(u, state, flags) {
+  USER = u; S = Object.assign(fresh(), state || {}); FLAGS = flags || {};
+  ['quests', 'unlocked', 'gifts', 'stats', 'wrong', 'pos', 'seenUnlock', 'passed', 'bosses'].forEach(k => S[k] = S[k] || {});
+  if (FLAGS.finale) LEVELS.forEach(l => S.unlocked[l.id] = 1);
+  S.best = Object.assign({wd: 0, tank: 0}, S.best || {}); S.look = Object.assign(fresh().look, S.look || {});
+  $('#login').classList.add('hidden'); $('#lgMode').classList.add('hidden');
+  R.start(); R.setLevel(S.level); hud();
+  if (!S.intro) { S.intro = true; scheduleSave(); lookEditor(() => say('', ['It’s Saturday, 19 December. Christmas is coming …', 'Talk to Mum – she is waiting for you outside!'].concat(R.controls.slice(0, 1)))); }
+}
+async function submitLogin(e) {
+  e.preventDefault();
+  const code = $('#lgCode').value.trim(), pw = $('#lgPw').value.trim();
+  if (!code) return lgMsg(TMODE ? 'Bitte Login eingeben.' : 'Please enter your login.');
+  if (!HAS_GAS) {
+    if (TMODE) { TPW = 'demo'; return teacher(); }
+    if (code.toLowerCase() === 'test' && pw === '6023') return start({role: 'guest', name: 'Test Player'});
+    return lgMsg('Preview: logins only work on the real page.');
+  }
+  $('#lgBtn').disabled = true; lgMsg(TMODE ? 'Verbinde …' : 'Connecting …');
+  try {
+    const r = await gas('apiLogin', code, pw, TMODE ? 'teacher' : 'student', APP);
+    if (r.needPw) return lgMsg('Please enter your password.');
+    if (r.error) return lgMsg(r.error);
+    if (r.role === 'teacher') { TPW = pw; return teacher(); }
+    start(r.role === 'guest' ? {role: 'guest', name: 'Test Player'} : r, r.state, r.flags);
+  } catch (err) { lgMsg('Connection failed. Please try again.'); }
+  finally { $('#lgBtn').disabled = false; }
+}
+
+/* ---------- teacher ---------- */
+async function teacher() {
+  $('#game').classList.add('hidden'); $('#lgMode').classList.add('hidden');
+  const T_ = $('#teacher'); T_.classList.remove('hidden'); T_.innerHTML = 'Lade …';
+  let d;
+  try { d = HAS_GAS ? await gas('apiTeacher', TPW, APP) : {students: [{name: 'Erika Muster', code: 'eri-mus', gruppe: 'EnWF_A1 (FR)', state: Object.assign(fresh(), {level: 'maxx', money: 45, quests: {mum: 1, luca: 1, cashier: 1}, unlocked: {home: 1, maxx: 1}, gifts: {voucher: 1}, best: {wd: 11, tank: 5}, stats: {u6voc: [14, 3], u6first: [5, 1]}, wrong: {'u6first:0': {ans: 'will fix'}}, min: 31})}], wrong: {}}; }
+  catch (e) { T_.textContent = 'Fehler: ' + e; return; }
+  if (d.error) { T_.textContent = d.error; return; }
+  const groups = [...new Set(d.students.map(s => s.gruppe))]; let grp = '';
+  const tq = Object.keys(TOPIC);
+  const draw_ = () => {
+    const rows = d.students.filter(s => !grp || s.gruppe === grp).sort((a, b) => a.name.localeCompare(b.name));
+    T_.innerHTML = `<h2>🎄 Christmas Shopping Mission – Lehrerbereich</h2>
+     <p>Gruppe: <select id="tg"><option value="">alle</option>${groups.map(g => `<option ${g === grp ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
+     <button id="tre">Aktualisieren</button> <button id="tout">Abmelden</button> · Klick auf eine Person = offene Fehler</p>
+     <p style="background:${(d.flags || {}).finale ? '#e8f5e9' : '#fff3e0'};padding:8px 12px;border-radius:8px">🎄 <b>Weihnachtsfinale:</b> ${(d.flags || {}).finale ? 'FREIGEGEBEN – alle Orte sind offen, das Finale an der Kasse kann ohne Bedingungen gespielt werden.' : 'nicht freigegeben – es gelten die normalen Bedingungen.'}
+      <button id="tfin">${(d.flags || {}).finale ? 'Freigabe aufheben' : 'Finale jetzt für alle freigeben'}</button></p>
+     <div class="tscroll"><table><tr><th>Name</th><th>Gruppe</th><th>Ort</th><th>CHF</th><th>Quests</th><th>🎁</th><th>Fertig</th><th>📱 WD</th><th>🎮 Tank</th>
+     ${tq.map(t => `<th title="${TOPIC[t]}">${t}</th>`).join('')}<th>Min.</th><th>Letzter Login</th></tr>
+     ${rows.map((s, i) => { const st = s.state || fresh(); const qn = Object.keys(st.quests || {}).length, tot = LEVELS.reduce((n, l) => n + l.npcs.filter(x => !x.boss).length, 0);
+       return `<tr data-i="${i}" style="cursor:pointer"><td><b>${esc(s.name)}</b> <span style="color:#777">${esc(s.code)}</span></td><td>${esc(s.gruppe)}</td>
+       <td>${s.state ? esc(LV(st.level).name) : '–'}</td><td>${st.money || 0}</td><td>${qn}/${tot}</td><td>${Object.keys(st.gifts || {}).length}/5</td><td>${st.finished ? '🎄' : '–'}</td>
+       <td>${(st.best || {}).wd || 0}</td><td>${(st.best || {}).tank || 0}</td>
+       ${tq.map(t => { const x = (st.stats || {})[t]; return `<td>${x ? `${x[0]}✔ ${x[1]}✘` : ''}</td>`; }).join('')}
+       <td>${st.min || 0}</td><td>${s.last ? new Date(s.last).toLocaleString('de-CH', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '–'}</td></tr>`; }).join('')}
+     </table></div><div id="tdet"></div>
+     <p style="color:#777;font-size:.8rem">u5book = Buchfragen · u5verbs = Verben · u5ps/pc/mix = Past simple/continuous · u5qn = Fragen/Verneinungen · fix = Fehler · u6first/second/mix = Conditionals · voc = Wörter. Zählt alle Antworten inkl. Minispiele.</p>`;
+    $('#tg').onchange = e => { grp = e.target.value; draw_(); };
+    $('#tre').onclick = teacher; $('#tout').onclick = () => location.reload();
+    $('#tfin').onclick = async () => { const v = !(d.flags || {}).finale; if (HAS_GAS) { const r = await gas('apiSetFlag', TPW, 'finale', v); if (r && r.error) return alert(r.error); } d.flags = Object.assign({}, d.flags, {finale: v}); draw_(); };
+    T_.querySelectorAll('tr[data-i]').forEach(tr => tr.onclick = () => {
+      const s = rows[+tr.dataset.i], w = Object.entries((s.state || {}).wrong || {}).filter(([id]) => ALL_ITEMS[id]);
+      $('#tdet').innerHTML = `<h3>${esc(s.name)} – offene Fehler (${w.length})</h3><ul>${w.map(([id, x]) => `<li>${esc(plain(ALL_ITEMS[id]))} → <span style="color:#a33">${esc(x.ans)}</span> · <b style="color:#2e7d32">${esc(solution(ALL_ITEMS[id]))}</b></li>`).join('') || '<li>Keine.</li>'}</ul>`;
+    });
+  };
+  draw_();
+}
+
+/* ---------- global keys (dialogs, menu) ---------- */
+document.addEventListener('keydown', e => {
+  if (!S || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (dlgQueue && [' ', 'Enter', 'e', 'E'].includes(e.key)) { e.preventDefault(); nextLine(); return; }
+  if (!busy && (e.key === 'm' || e.key === 'M')) menu();
+});
+function bootUI() {
+  $('#dlg').onclick = nextLine;
+  $('#lgMode').onclick = () => setMode(!TMODE);
+  $('#lgForm').onsubmit = submitLogin;
+  setMode(false);
+}
+
+/* ===== 2D renderer (handheld-colour style) ===== */
+const R = (() => {
+  const T = 32, VW = 10, VH = 9; // 32 px tiles on a 320x288 canvas
+  const cv = $('#cv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  const mk = fn => { const c = document.createElement('canvas'); c.width = 16; c.height = 16; const x = c.getContext('2d'); fn(x); return c; };
+  const r = (x, c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w, h); };
+  const grass = x => { r(x, '#7cb342', 0, 0, 16, 16); r(x, '#689f38', 3, 4, 1, 2); r(x, '#689f38', 11, 10, 1, 2); r(x, '#8bc34a', 7, 12, 1, 1); };
+  const floor = x => { r(x, '#eceff1', 0, 0, 16, 16); r(x, '#cfd8dc', 0, 0, 8, 8); r(x, '#cfd8dc', 8, 8, 8, 8); };
+  const pave = x => { r(x, '#cfd8dc', 0, 0, 16, 16); r(x, '#b0bec5', 0, 15, 16, 1); r(x, '#b0bec5', 15, 0, 1, 16); };
+  const TILES = {
+    '.': mk(grass), ',': mk(pave), 'F': mk(floor),
+    '=': mk(x => { r(x, '#546e7a', 0, 0, 16, 16); r(x, '#eceff1', 2, 7, 6, 2); }),
+    'R': mk(x => { r(x, '#8d6e63', 0, 0, 16, 16); r(x, '#5d4037', 0, 3, 16, 2); r(x, '#5d4037', 0, 11, 16, 2); r(x, '#9e9e9e', 2, 0, 2, 16); r(x, '#9e9e9e', 10, 0, 2, 16); }),
+    'T': mk(x => { grass(x); r(x, '#1b5e20', 2, 1, 12, 10); r(x, '#2e7d32', 3, 2, 10, 8); r(x, '#43a047', 5, 3, 3, 2); r(x, '#5d4037', 7, 11, 2, 5); }),
+    'P': mk(x => { floor(x); r(x, '#2e7d32', 4, 2, 8, 7); r(x, '#43a047', 5, 3, 3, 2); r(x, '#8d6e63', 5, 9, 6, 6); }),
+    'X': mk(x => { floor(x); r(x, '#1b5e20', 6, 2, 4, 3); r(x, '#1b5e20', 4, 5, 8, 4); r(x, '#1b5e20', 2, 9, 12, 4); r(x, '#5d4037', 7, 13, 2, 3); r(x, '#fdd835', 7, 0, 2, 2); r(x, '#e53935', 5, 7, 1, 1); r(x, '#29b6f6', 10, 10, 1, 1); r(x, '#fdd835', 4, 11, 1, 1); }),
+    '~': mk(x => { r(x, '#4fc3f7', 0, 0, 16, 16); r(x, '#b3e5fc', 2, 4, 5, 1); r(x, '#b3e5fc', 9, 10, 5, 1); }),
+    '#': mk(x => { r(x, '#d7ccc8', 0, 0, 16, 16); r(x, '#a1887f', 0, 15, 16, 1); r(x, '#4fc3f7', 3, 4, 4, 5); r(x, '#4fc3f7', 9, 4, 4, 5); r(x, '#8d6e63', 3, 9, 4, 1); r(x, '#8d6e63', 9, 9, 4, 1); }),
+    'W': mk(x => { r(x, '#455a64', 0, 0, 16, 16); r(x, '#37474f', 0, 12, 16, 4); r(x, '#546e7a', 0, 0, 16, 2); }),
+    'G': mk(x => { r(x, '#b3e5fc', 0, 0, 16, 16); r(x, '#e1f5fe', 2, 2, 4, 10); r(x, '#607d8b', 0, 0, 16, 2); r(x, '#607d8b', 0, 14, 16, 2); r(x, '#607d8b', 15, 0, 1, 16); }),
+    'D': mk(x => { r(x, '#9e9e9e', 0, 0, 16, 16); r(x, '#757575', 2, 2, 12, 12); }),
+    'H': mk(x => { r(x, '#d7ccc8', 0, 0, 16, 16); r(x, '#6d4c41', 3, 3, 10, 13); r(x, '#ffca28', 10, 9, 2, 2); }),
+    'C': mk(x => { r(x, '#b71c1c', 0, 0, 16, 16); r(x, '#c62828', 0, 0, 8, 8); r(x, '#c62828', 8, 8, 8, 8); }),
+    'S': mk(x => { floor(x); r(x, '#6d4c41', 0, 3, 16, 12); r(x, '#a1887f', 0, 2, 16, 4); }),
+    'A': mk(x => { floor(x); r(x, '#311b92', 2, 0, 12, 16); r(x, '#00e5ff', 4, 2, 8, 6); r(x, '#ff4081', 5, 10, 2, 2); r(x, '#ffea00', 9, 10, 2, 2); }),
+    'E': mk(x => { r(x, '#90a4ae', 0, 0, 16, 16); for (let i = 0; i < 16; i += 3) r(x, '#607d8b', 0, i, 16, 1); r(x, '#37474f', 0, 0, 2, 16); r(x, '#37474f', 14, 0, 2, 16); }),
+    'B': mk(x => { floor(x); r(x, '#795548', 1, 5, 14, 6); r(x, '#5d4037', 2, 11, 2, 3); r(x, '#5d4037', 12, 11, 2, 3); }),
+    'Z': mk(x => { pave(x); r(x, '#424242', 7, 4, 2, 12); r(x, '#fdd835', 3, 0, 10, 6); r(x, '#2e7d32', 5, 1, 6, 4); r(x, '#fdd835', 7, 2, 2, 2); }),
+    'Q': mk(x => { pave(x); r(x, '#424242', 7, 5, 2, 11); r(x, '#e53935', 2, 0, 12, 6); r(x, '#fff', 4, 2, 8, 2); })
+  };
+  const SOLID = new Set('T P X ~ # W G H S A E B Z Q'.split(' '));
+  // person sprite from colours
+  const PT = ['................', '.....oooooo.....', '....ohhhhhho....', '...ohhhhhhhho...', '...ohhsssshho...', '...osseOOesso...', '...osssssssso...', '....osssssso....',
+              '.....oooooo.....', '....obbbbbbo....', '...obbbbbbbbo...', '...osbbbbbbso...', '....obbbbbbo....', '....oppooppo....', '....oppooppo....', '....okkookko....'];
+  function person(look, dir, step, extra) {
+    const [shirt, pants, skin, hair] = look;
+    const col = {o: '#212121', h: hair, s: skin, e: '#212121', O: skin, b: shirt, p: pants, k: '#3e2723', w: '#ffffff', R: '#e53935'};
+    let rows = PT.slice();
+    if (dir === 'up') { rows[5] = '...ohhhhhhhho...'; rows[6] = '...ohhhhhhhho...'; }
+    if (dir === 'down') rows[5] = '...osesssseso...';
+    if (dir === 'left') rows[5] = '...oessssssso...';
+    if (dir === 'right') rows[5] = '...osssssseso...';
+    if (step) { rows[13] = '....opo..opo....'; rows[14] = '...opo....opo...'; rows[15] = '...ok......ko...'; }
+    if (extra === 'santa') { rows[1] = '......RRRRw.....'; rows[2] = '....oRRRRRRo....'; rows[7] = '....owwwwwwo....'; }
+    if (extra === 'hp') { rows[3] = '..oohhhhhhhhoo..'; rows[4] = '..ooh ssss hoo..'.replace(/ /g, 's'); }
+    return mk(x => rows.forEach((row, y) => [...row].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = col[ch] || '#000'; x.fillRect(i, y, 1, 1); } })));
+  }
+  const cache = {};
+  const spr = (key, look, dir, step, extra) => { const k = key + dir + step; return cache[k] || (cache[k] = person(look, dir, step, extra)); };
+
+  let L = null, px = 0, py = 0, dir = 'down', anim = null, held = null, started = false;
+  const DIRS = {up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]};
+  const tile = (x, y) => (L.rows[y] || '')[x] || 'W';
+  const npcAt = (x, y) => L.npcs.find(n => n.x === x && n.y === y);
+  const objAt = (x, y) => (L.objects || []).find(o => o.x === x && o.y === y);
+  function setLevel(id) {
+    L = LV(id);
+    const p = S.pos[id]; [px, py] = p ? [p[0], p[1]] : L.spawn.slice(); dir = (p && p[2]) || 'up'; anim = null;
+  }
+  function savePos() { S.pos[L.id] = [px, py, dir]; scheduleSave(); }
+  function target() { const [dx, dy] = DIRS[dir]; const x = px + dx, y = py + dy; const n = npcAt(x, y); if (n) return {type: 'npc', npc: n}; const o = objAt(x, y); if (o) return {type: 'object', obj: o}; return null; }
+  function move(d) {
+    if (busy || anim || !S) return;
+    dir = d; const [dx, dy] = DIRS[d], nx = px + dx, ny = py + dy;
+    if (npcAt(nx, ny) || SOLID.has(tile(nx, ny)) || nx < 0 || ny < 0 || nx >= L.rows[0].length || ny >= L.rows.length) { const t = target(); if (t) interact(t); return; }
+    anim = {fx: px, fy: py, t: 0}; px = nx; py = ny;
+  }
+  function action() { if (busy || anim) return; const t = target(); if (t) interact(t); }
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!L) return;
+    let x = px * T, y = py * T, step = 0;
+    if (anim) { anim.t += 1 / 7; const k = Math.min(1, anim.t); x = (anim.fx + (px - anim.fx) * k) * T; y = (anim.fy + (py - anim.fy) * k) * T; step = k > .25 && k < .75 ? 1 : 0;
+      if (anim.t >= 1) { anim = null; savePos(); if (held && !busy) move(held); } }
+    const W = L.rows[0].length, H = L.rows.length, VWp = VW * T, VHp = VH * T;
+    let camx = Math.round(x + T / 2 - VWp / 2), camy = Math.round(y + T / 2 - VHp / 2);
+    camx = Math.max(0, Math.min(W * T - VWp, camx)); camy = Math.max(0, Math.min(H * T - VHp, camy));
+    g.fillStyle = '#263238'; g.fillRect(0, 0, VWp, VHp);
+    for (let ty = Math.floor(camy / T); ty <= Math.floor((camy + VHp - 1) / T); ty++)
+      for (let tx = Math.floor(camx / T); tx <= Math.floor((camx + VWp - 1) / T); tx++) {
+        if (ty < 0 || ty >= H || tx < 0 || tx >= W) continue;
+        const ch = tile(tx, ty); g.drawImage(TILES[ch] || TILES.F, tx * T - camx, ty * T - camy, T, T);
+      }
+    const bob = Math.floor(Date.now() / 450) % 2;
+    L.npcs.forEach(n => {
+      const sx = n.x * T - camx, sy = n.y * T - camy;
+      g.drawImage(spr(n.id, LOOKS[n.look], 'down', 0, n.look === 'santa' ? 'santa' : ''), sx, sy, T, T);
+      if (n.boss ? !S.bosses[L.id] : !S.quests[n.id]) { g.fillStyle = n.boss ? '#e53935' : '#fdd835'; g.fillRect(sx + 12, sy - 14 - bob * 2, 8, 12); g.fillStyle = '#212121'; g.font = 'bold 11px monospace'; g.textAlign = 'center'; g.fillText('!', sx + 16, sy - 4 - bob * 2); }
+    });
+    g.drawImage(spr('me' + S.look.shirt + S.look.hair + S.look.skin, [S.look.shirt, '#263238', S.look.skin, S.look.hair], dir, step, 'hp'), Math.round(x - camx), Math.round(y - camy) - (step ? 1 : 0), T, T);
+    g.font = 'bold 9px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    (L.signs || []).forEach(s => {
+      const sx = s.x * T + T / 2 - camx, sy = s.y * T + (s.big ? -2 : 4) - camy;
+      g.font = s.big ? 'bold 11px Arial' : 'bold 9px Arial';
+      const w = g.measureText(s.t).width + 8, h = s.big ? 15 : 12;
+      g.fillStyle = s.big ? '#c62828' : 'rgba(33,33,33,.8)'; g.fillRect(sx - w / 2, sy - h / 2, w, h);
+      g.fillStyle = '#fff'; g.fillText(s.t, sx, sy + 1);
+    });
+    const t = !busy && !anim ? target() : null;
+    $('#hint').textContent = t ? (t.type === 'npc' ? `SPACE: talk to ${t.npc.name}` : {travel: 'SPACE: take the bus / train', arcade: 'SPACE: play Tank Battle', wd: 'SPACE: play Word Defense', shop: 'SPACE: gift shop', checkout: 'SPACE: checkout'}[t.obj.type]) : '';
+  }
+  const KEYS = {ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right'};
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented) return;
+    if (!S || !L || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) || busy) return;
+    if (KEYS[e.key]) { e.preventDefault(); held = KEYS[e.key]; move(held); }
+    else if (e.key === ' ' || e.key === 'Enter' || e.key === 'e' || e.key === 'E') { e.preventDefault(); action(); }
+  });
+  document.addEventListener('keyup', e => { if (KEYS[e.key] === held) held = null; });
+  document.querySelectorAll('[data-k]').forEach(b => {
+    const k = b.dataset.k;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (!S) return; if (dlgQueue) return nextLine(); if (busy) return;
+      if (k === 'a') action(); else if (k === 'b') menu(); else { held = k; move(k); } });
+    b.addEventListener('pointerup', () => held = null); b.addEventListener('pointerleave', () => held = null);
+  });
+  return {
+    controls: ['Walk with the ARROW KEYS or WASD. Talk with SPACE (or the A button).'],
+    start() { if (!started) { started = true; requestAnimationFrame(frame); } },
+    setLevel, updateLook() {}
+  };
+})();
+
+bootUI();
+</script>
+</body></html>
